@@ -1,7 +1,7 @@
 # Privacy Policy
 
 Effective date: August 2026  
-Last updated: August 2026
+Last updated: December 2026
 
 ## Introduction
 
@@ -17,10 +17,11 @@ In order to use our Service, we may require you to provide us with your name and
 The information held by the Service falls into the following categories:
 
 - Account information: your name, your email address, your password stored only as a bcrypt hash, whether your email address has been verified, whether the account has been disabled, and the date and time of your last sign-in.
-- Congregation roles: which congregation or congregations you belong to and the role you hold in each.
+- Congregation roles: which congregation or congregations you belong to, the role you hold in each, any member groups you are placed in, and the maps given to your account.
 - Territory and address data: the territories, maps and addresses your congregation records, including household status, the number of not-home attempts, free-text notes about a property, and geographic coordinates. Coordinates may be captured from your device's location when you choose to save a property's position on the map.
-- Audit logs: three separate logs record changes to address status, the granting, revoking and expiry of map assignments, and the granting, changing and revoking of congregation roles. Each entry records which account made the change.
+- Audit logs: four separate logs record changes to address status, the granting, revoking and expiry of map assignments, the granting, changing and revoking of congregation roles, and the start and completion of each round of work on a territory. Each entry records which account made the change.
 - Analytics views: five read-only database views aggregate territory and map progress, daily status changes, not-home follow-up state, and user activity and inactivity, including the number of days since an account last signed in. These views are restricted to the system administrator.
+- Assistant conversations: the questions administrators and other congregation staff ask the Mapper Assistant, with its answers, kept for 90 days after a conversation's last question.
 - Server logs: requests to the Service are logged, including IP addresses and authentication attempts.
 
 Notes and coordinates recorded in the Service describe properties, not the people living in them. As set out in our Terms of Service, we ask that you do not record personal or sensitive details about householders.
@@ -46,14 +47,14 @@ We may collect certain information from your device. This information is used fo
 
 We use the following third-party services to run Ministry Mapper. Each one is listed with what it does and what it receives.
 
-- OpenAI: generates the written summaries included in our email reports and digests. When this feature is switched on, the text of publisher feedback messages and of the notes recorded against properties is sent to OpenAI to be summarised. The feature requires both an OpenAI API key and a feature flag to be enabled, and it stays off by default when the feature flag service is not configured. While it is off, no message or note text is sent to OpenAI.
-- MailerSend: delivers our transactional email, including activity digests, the monthly report and reports generated on demand. It receives recipient email addresses and the contents of those messages.
+- OpenAI: powers the Mapper Assistant and generates the written summaries included in our email reports and digests. When a congregation's staff use the assistant, their questions, the congregation data needed to answer them, and any file or photo they attach are sent to OpenAI. Names of people recorded in the Service are replaced with placeholders before text is sent; other names typed into a question, or appearing in notes or photos, may still be sent. The assistant is switched on per congregation. When the summary feature is switched on, the text of publisher feedback messages, territory instructions and the notes recorded against properties is sent to OpenAI to be summarised. Both features stay off unless they are switched on, and while they are off no such text is sent to OpenAI.
+- MailerSend: delivers our transactional email, including activity digests, the monthly report, reports generated on demand, account warnings and notices when a map is given to your account. It receives recipient email addresses and the contents of those messages.
 - Sentry: collects error reports from the app and from our servers so that faults can be diagnosed. Errors whose origin is a browser extension are discarded rather than reported, and we do not use session replay, so no recording of your screen, typing or clicks is ever captured.
-- LaunchDarkly: decides which features are switched on. It receives an identifier for the application and, once you are signed in, an identifier for your account. Your email address is configured as a private attribute and is not retained by LaunchDarkly. Before you sign in, everyone shares a single anonymous context.
-- Umami: measures usage of the app, such as page views and a small number of named events like changing the language or the theme. Analytics is only active where it has been configured.
-- Google: provides optional sign-in with a Google account using OAuth2. If you choose it, Google tells us the name and email address on that account; we never receive your Google password. Signing in with an email address and password remains available instead.
+- LaunchDarkly: decides which features are switched on. It receives an identifier for the application and, once you are signed in, an identifier for your account together with your roles and the congregations and member groups you belong to. Your name and email address are configured as private attributes and are not retained by LaunchDarkly. Before you sign in, everyone, including people who open an assignment link without signing in, shares a single anonymous context.
+- Umami: measures usage of the app, such as page views and a small number of named events like changing the language or the theme. Once you are signed in, usage is tagged with your congregation and role, never your name or email address. Analytics is only active where it has been configured.
+- Google and Apple: provide optional sign-in with a Google account or an Apple account using OAuth2. If you choose one, the provider tells us the name and email address on that account (with Apple, you may choose to share a relay address instead of your real one); we never receive your Google or Apple password. Signing in with an email address and password remains available instead.
 - Geoapify: supplies our map tiles, address search and route calculation. Requests sent to Geoapify include the map area you are viewing, the address text you type when searching, and the start and end points of a route, which may be your current location.
-- Coolify and Cloudflare: host the Service and deliver it through a content delivery network, so all traffic to the Service passes through them.
+- Coolify and Cloudflare: host the Service and deliver it through a content delivery network, so all traffic to the Service passes through them. Cloudflare also stores the backups of our database.
 
 We want to inform users of this Service that these third parties may have access to the information described above. The reason is to perform tasks assigned to them on our behalf. However, they are obligated not to disclose or use the information for any other purpose. Each of them publishes its own privacy policy, and we encourage you to read the policies of the providers that matter to you.
 

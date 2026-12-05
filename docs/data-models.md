@@ -2,194 +2,118 @@
 
 ## Overview
 
-Ministry Mapper uses SQLite via PocketBase with a hierarchical data model designed for multi-tenant congregation management. This document provides comprehensive documentation of all data models, relationships, and business rules.
+Ministry Mapper stores everything in SQLite through PocketBase. Almost every record
+belongs to one congregation, and access checks start there.
 
-The schema is defined by a single generated snapshot migration, `migrations/1777788260_collections_snapshot.go`, plus a small number of follow-up migrations (see [Migration & Schema Updates](#migration-schema-updates)).
+The schema comes from one snapshot migration,
+`migrations/1790062397_collections_snapshot.go`, plus the follow-up migrations listed
+under [Migrations](#migrations).
 
-**Collection counts.** The snapshot defines **21 collections**: 5 PocketBase system collections, 11 application collections and 5 analytics views. A later migration adds the two audit-log collections `assignments_log` and `roles_log`, so the running system has **23 collections: 13 application + 5 analytics views + 5 PocketBase system**.
+**28 collections in total:**
 
-## Entity Relationship Diagram
+| Kind | Collections |
+|------|-------------|
+| Core (11) | `congregations`, `territories`, `maps`, `addresses`, `address_options`, `options`, `assignments`, `messages`, `roles`, `groups`, `users` (auth) |
+| Audit logs (4) | `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
+| Assistant (3) | `assistant_conversations`, `assistant_questions`, `assistant_name_links` |
+| Analytics views (5) | `analytics_maps`, `analytics_territories`, `analytics_daily_status`, `analytics_not_home`, `analytics_user_audit` |
+| PocketBase system (5) | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
+
+## Entity Relationships
 
 ```
-Congregation (Root entity - multi-tenant isolation)
-    │
-    ├─── Territory (1:M)
-    │      │
-    │      └─── Map (1:M)
-    │             │
-    │             ├─── Address (1:M)
-    │             │      ├─── addresses_log (1:M)
-    │             │      └─── address_options (1:M)
-    │             ├─── Assignment (1:M)
-    │             │      └─── assignments_log (1:M)
-    │             └─── Message (1:M)
-    │
-    ├─── Option (1:M)
-    │      └─── address_options (M:M bridge with Address)
-    │
-    ├─── User (1:M via Role)
-    │      │
-    │      ├─── Role (1:M)
-    │      │      └─── roles_log (1:M)
-    │      └─── Assignment (1:M)
-    │
-    └─── Message (1:M)
+congregations
+ ├── territories ── maps ── addresses ── address_options ──► options
+ │                   ├── assignments ──► users (assignees)
+ │                   └── messages
+ ├── options
+ ├── roles ◄── users
+ ├── groups ──► users (members)
+ ├── addresses_log, assignments_log, roles_log, territories_log
+ └── assistant_conversations ── assistant_questions
+     assistant_name_links ──► users
 ```
 
-Progress and per-status counts are **not** a separate collection: they live in the `aggregates` JSON column on `maps` and in the `progress` number column on `maps` and `territories`.
+Progress is not a separate collection. It lives in `maps.aggregates` (JSON) and in
+the `progress` number on `maps` and `territories`.
+
+## How Access Works
+
+API rules on the collections stay basic: "signed in", or "has a `link-id` header".
+Go hooks do the real scoping, so list, view, realtime and `?expand=` all apply the
+same checks. Below, **staff** means the administrator, conductor and read_only roles.
+A `publisher` role never counts as staff.
+
+| Collection | Read | Write |
+|------------|------|-------|
+| `congregations` | Staff of that congregation, or a link in it (view only; no list) | Update: administrator. Create and delete: superuser |
+| `territories` | Staff (list must filter by `congregation`) | Administrator. Reset and delete through `/territory/*`: administrator or conductor |
+| `maps` | Staff, or a link for that map (list must filter by `territory` or `congregation`) | Administrator; creation through `/map/add` |
+| `addresses` | Staff, or a link for that map (list must filter by `map`) | Superuser only at the API. The app writes through `/address/*` and `/map/*` routes |
+| `address_options` | Staff, or a link for that map | Superuser only at the API. Written by `/address/*`, `/map/*` and `/options/update` |
+| `options` | Staff, or a link in that congregation | Superuser only at the API. Written by `/options/update` (administrator) |
+| `assignments` | Staff of that congregation, the link's creator and assignees, or the link itself | Create and delete: administrator or conductor. No update rule; assignees change through `/assignment/assignees` |
+| `messages` | Staff, or a link for that map (list only) | Create: staff or a link. Update and delete: administrator |
+| `roles` | Your own rows, or the roster of a congregation where you are staff | Administrator |
+| `groups` | Staff of that congregation | Administrator |
+| `users` | Your own record, or accounts sharing a congregation with you (view only). Listing is superuser-only; administrators use `/user/search` | Create: public sign-up or OAuth2. Update: yourself. Delete: superuser |
+| Logs, assistant, analytics | Superuser only | Server only |
+
+Most list rules also require a `fields` parameter. List filters are checked
+against the caller's scope, and the returned rows are pruned again after the query.
+When a request carries a `link-id`, only the link decides; it never falls back to the
+caller's role.
 
 ## Core Collections
 
-There are 13 application collections. Three of them are audit logs - `addresses_log`, `assignments_log` and `roles_log`. **There is no collection named `audit_logs`.**
+### congregations
 
-In the field tables below, **Required** describes whether the application always populates the field. At the PocketBase schema level only record ids, `users.password`, `users.tokenKey`, `users.name` and `addresses.code` actually carry the `required` flag.
+| Field | Type | Notes |
+|-------|------|-------|
+| `code` | text | Congregation code |
+| `name` | text | |
+| `expiry_hours` | number | How long a share link lasts. Fractions allowed; zero or less means 24 |
+| `max_tries` | number | "Not home" visits after which an address counts as done. Zero or less means no limit |
+| `completion_threshold` | number | Integer 50–100. Progress at which a territory round counts as complete. Default 90 |
+| `origin` | select | Country code: `us`, `cn`, `in`, `mx`, `eg`, `sa`, `bd`, `br`, `id`, `jp`, `kr`, `sg`, `my` |
+| `timezone` | select | One of 20 IANA zones, from `America/New_York` to `Pacific/Auckland` |
 
-### 1. Congregations
+A change to `max_tries` recounts every map in the congregation. A change to
+`max_tries` or `completion_threshold` rechecks every territory's round. Any update
+clears the cached quick-link settings.
 
-**Purpose:** Central entity for multi-tenant isolation and organization settings
+### territories
 
-**Type:** Base collection
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation` | relation | Cascade delete |
+| `code` | text | |
+| `description` | text | |
+| `progress` | number | Integer 0–100, summed from the maps |
+| `coordinates` | JSON | The boundary: an array of `{"lat", "lng"}` points, or `null` |
+| `round_started_at` | date | Start of the current S-13 round. Set on create and on reset |
+| `last_completed_at` | date | When the latest round completed |
 
-**Fields:**
+A territory with fewer than 3 boundary points has no boundary. The map view lists
+such territories separately so they can still be opened.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `code` | text | Yes | Organization code |
-| `name` | text | Yes | Organization name |
-| `expiry_hours` | number | Yes | Assignment link duration (hours) |
-| `max_tries` | number | Yes | "Not home" attempts after which an address counts as completed |
-| `origin` | select | Yes | Country/region code (single select, 13 values) |
-| `timezone` | select | Yes | IANA timezone for date calculations (single select, 20 values) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
+### maps
 
-**Origin Values (13):**
-`us`, `cn`, `in`, `mx`, `eg`, `sa`, `bd`, `br`, `id`, `jp`, `kr`, `sg`, `my`
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation` | relation | Cascade delete |
+| `territory` | relation | Cascade delete |
+| `sequence` | number | Integer. Order within the territory |
+| `code` | text | |
+| `description` | text | A plain string, or a JSON object of translations |
+| `type` | select | `single` (houses) or `multi` (floors and units) |
+| `coordinates` | JSON | `{"lat", "lng"}` or `null` |
+| `aggregates` | JSON | Per-status counts, see below |
+| `progress` | number | Percentage, 0–100 |
+| `reset_at` | date | Last reset; decides whether the map counts as reset in the current round |
 
-**Timezone Values (20 IANA zones):**
-`America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles`, `America/Mexico_City`, `America/Sao_Paulo`, `Asia/Shanghai`, `Asia/Kolkata`, `Asia/Dhaka`, `Asia/Jakarta`, `Asia/Tokyo`, `Asia/Seoul`, `Asia/Singapore`, `Asia/Kuala_Lumpur`, `Asia/Riyadh`, `Asia/Dubai`, `Africa/Cairo`, `Africa/Johannesburg`, `Australia/Sydney`, `Pacific/Auckland`
+**`aggregates` is a contract.** Its keys are camelCase on purpose:
 
-**Indexes:**
-- None. Congregation records are always fetched by primary key.
-
-**Access Rules:**
-- **List:** Superuser only (`listRule` is `null`)
-- **View:** User with role in the congregation OR valid link-based access
-- **Update:** Administrator
-- **Create/Delete:** Superuser only
-
-**Business Rules:**
-- Controls default assignment link duration for all maps in the congregation
-- `max_tries` determines when a "not home" address counts as completed
-- Timezone affects date-based calculations and reports
-- Updating `expiry_hours` invalidates the in-memory expiry cache through an after-update hook
-
-**Example:**
-```json
-{
-  "id": "abc123",
-  "code": "CONG001",
-  "name": "North Congregation",
-  "expiry_hours": 24,
-  "max_tries": 3,
-  "origin": "sg",
-  "timezone": "Asia/Singapore"
-}
-```
-
----
-
-### 2. Territories
-
-**Purpose:** Geographic divisions within congregation for organizing field service
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `code` | text | Yes | Territory identifier (auto: "0") |
-| `description` | text | No | Human-readable description |
-| `progress` | number | Auto | Completion percentage, integer 0-100 |
-| `coordinates` | JSON | No | Optional territory centre, `null` or `{"lat": <float>, "lng": <float>}` |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Indexes:**
-- `(congregation, code)` - Lookup by congregation and code
-
-The single-column `(congregation)` index was dropped as a redundant prefix of `(congregation, code)`. See [Index Strategy](#index-strategy).
-
-**Relationships:**
-- 1:M with Maps
-- 1:M with Addresses (denormalized for performance)
-
-**Access Rules:**
-- **List:** Authenticated user, filter must name a `congregation`; results are pruned to congregations the caller holds a role in
-- **View:** Authenticated user, filter must name a `user`
-- **Create/Update/Delete:** Administrator
-- **Reset/Delete via endpoints:** `/territory/reset` and `/territory/delete` accept Administrator **or** Conductor
-
-**Progress Calculation:**
-Derived from the map `aggregates` of all maps in the territory. See [Business Rules](#business-rules).
-
-**Example:**
-```json
-{
-  "id": "terr_abc",
-  "congregation": "cong_123",
-  "code": "1A",
-  "description": "Downtown District",
-  "progress": 65,
-  "coordinates": {"lat": 1.3521, "lng": 103.8198}
-}
-```
-
----
-
-### 3. Maps
-
-**Purpose:** Represents specific locations or buildings containing addresses
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `territory` | relation | Yes | FK to Territories (cascade delete) |
-| `sequence` | number | Yes | Display order within the territory (integer) |
-| `code` | text | Yes | Map identifier/number (auto: "0") |
-| `description` | text | No | Location description (plain string or localized object) |
-| `progress` | number | Auto | Completion percentage |
-| `type` | select | Yes | `single` or `multi` (floor type) |
-| `coordinates` | JSON | No | `null` or `{"lat": <float>, "lng": <float>}` |
-| `aggregates` | JSON | Auto | Cached per-status counts (max 2MB) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Indexes:**
-- `(territory, code)` - Primary lookup
-- `(territory, sequence)` - Ordering within a territory
-- `(congregation)` - Congregation-wide map listing
-
-The single-column `(territory)` index was dropped as a redundant prefix of `(territory, sequence)`. See [Index Strategy](#index-strategy).
-
-**Cascade Deletes:**
-- Addresses
-- Assignments
-- Messages
-
-**Localized Description:**
-`description` may hold either a plain string or a `{lang: value}` object. When it is an object the backend resolves it with a fallback chain: exact locale, then the base subtag (`zh-TW` to `zh`), then `en`, then the first available value.
-
-**Aggregates Structure (a contract, not an internal detail):**
 ```json
 {
   "notDone": 30,
@@ -202,954 +126,360 @@ The single-column `(territory)` index was dropped as a redundant prefix of `(ter
 }
 ```
 
-These seven keys are **camelCase on purpose**, unlike the snake_case used for every other field name in the schema. The shape is a contract in two places:
+`notHome` counts only not-home addresses still under `max_tries`. Territory progress
+sums `$.completed` and `$.total` across maps, and `analytics_maps` reads the other
+keys with `json_extract`. Renaming a key breaks both silently.
 
-- Territory progress is computed by SUMming `$.completed` and `$.total` out of this JSON across the territory's maps. Renaming or removing either key silently breaks territory progress - no error is raised, the percentage simply stops being correct.
-- `analytics_maps` reads `$.done`, `$.notDone`, `$.notHome`, `$.dnc` and `$.invalid` with `json_extract`, so the reporting layer breaks the same silent way.
+### addresses
 
-**Map Types:**
-- **single**: Private addresses (landed houses)
-- **multi**: Public addresses (multi-floor buildings)
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation`, `territory`, `map` | relation | Copied down for fast queries; all cascade delete |
+| `floor` | number | Floor number. Below floor 1, numbering skips 0 and goes to -1 |
+| `code` | text | Unit code, required, pattern `^[a-zA-Z0-9-]+$` |
+| `sequence` | number | Column order in the map grid, shared by every floor of the same code |
+| `status` | select | `not_done`, `done`, `not_home`, `do_not_call`, `invalid` |
+| `not_home_tries` | number | Not-home visit count |
+| `notes` | text | |
+| `last_notes_updated`, `last_notes_updated_by` | date, text | Set by a hook when `notes` changes |
+| `dnc_time` | date | When marked do-not-call |
+| `coordinates` | JSON | `{"lat", "lng"}` or `null` |
+| `source` | select | How it was made: `app`, `admin`, `map_init`, `floor_copy` |
+| `created_by`, `updated_by` | text | Set by the server: the account's name, or the link's `publisher` name |
 
-**Access Rules:**
-- **List:** Authenticated user, filter must name a `territory` or `congregation`; results are pruned to congregations the caller holds a role in
-- **View:** User with role in the map's congregation OR valid link for that map
-- **Create:** `/map/add` endpoint (Administrator)
-- **Update/Delete:** Administrator
+Household types are not a field here. They live in `address_options`.
 
-**Example:**
-```json
-{
-  "id": "map_xyz",
-  "territory": "terr_abc",
-  "congregation": "cong_123",
-  "sequence": 5,
-  "code": "12",
-  "description": "Main Street Apartments",
-  "type": "multi",
-  "coordinates": {"lat": 1.3521, "lng": 103.8198},
-  "aggregates": {
-    "notDone": 10,
-    "done": 20,
-    "notHome": 4,
-    "invalid": 1,
-    "dnc": 2,
-    "completed": 23,
-    "total": 34
-  },
-  "progress": 68
-}
+**Hooks on update:**
+
+- A notes change stamps `last_notes_updated` and `last_notes_updated_by`.
+- A status change, or a `not_home_tries` change, writes an `addresses_log` row and recounts the map and its territory in the background.
+- A notes-only edit does no recount.
+
+### address_options
+
+The link between an address and its household types.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `address` | relation | Cascade delete |
+| `map` | relation | Copied down for fast queries |
+| `option` | relation | |
+| `congregation` | relation | Copied down for fast queries |
+
+Each `(address, option, map)` is unique. Every new address gets the congregation's
+default option: map create, code add and floor add all do this.
+
+### options
+
+Household types, set per congregation.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation` | relation | Cascade delete |
+| `code` | text | Short code, such as `RES` |
+| `description` | text | Label |
+| `is_countable` | bool | Counts towards progress |
+| `is_default` | bool | Given to new addresses; one per congregation |
+| `sequence` | number | Integer display order |
+
+Only addresses with at least one countable option count towards progress. When an
+option is deleted through `/options/update`, its addresses get the default option.
+
+### assignments
+
+A share link. The record id **is** the link token.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | text | 25 characters, `[a-zA-Z0-9]` |
+| `congregation` | relation | Cascade delete |
+| `map` | relation | Cascade delete. Must belong to the congregation |
+| `user` | relation | The account that made the link. Set by the server |
+| `assignees` | relation (up to 20) | Accounts the link is given to. Each must belong to the congregation |
+| `publisher` | text | Name(s) shown on the link and used as the actor for its edits |
+| `type` | select | `normal` or `personal` |
+| `expiry_date` | date | From the congregation's `expiry_hours` |
+
+- The server checks a link on every request: `id`, `map`, and `expiry_date > now`.
+- Assignees see their open links through `POST /assignments/mine`. Changing assignees after creation goes through `POST /assignment/assignees`.
+- Deleting someone's role takes them off that congregation's links.
+- `cleanUpAssignments` deletes expired links every 5 minutes. These deletes fire realtime events, so an open map page learns its link is gone.
+- Giving a link to an account emails that account if it turned link emails on.
+
+### messages
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation` | relation | Cascade delete. Set by the server from the map |
+| `map` | relation | Cascade delete |
+| `message` | text | |
+| `created_by` | text | Set by the server |
+| `type` | select | `publisher`, `conductor` or `administrator`, set by the server from who sent it |
+| `read` | bool | |
+| `pinned` | bool | Pinned administrator instructions |
+
+Only administrators can send a pinned message. A message sent through a link is
+always type `publisher`, unpinned and unread.
+
+### roles
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `user` | relation | Required, cascade delete |
+| `congregation` | relation | Required, cascade delete |
+| `role` | select | `administrator`, `conductor`, `read_only`, `publisher` |
+
+- Removing someone's access means deleting their row.
+- `publisher` opens no congregation data. The account sees only links it was given.
+- A change or delete that would leave a congregation without an enabled administrator is refused.
+- A role row cannot be moved to another account or congregation.
+- Every grant, change and revocation writes a `roles_log` row. A grant also emails the person.
+- Deleting the last role of an account stamps `users.unprovisioned_since`, and removes the account from that congregation's links and groups.
+
+### groups
+
+Groups narrow the member picker to the people a conductor works with, such as a field
+service group. **A group grants nothing.**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `congregation` | relation | Required, cascade delete |
+| `name` | text | Required, up to 50 characters, unique per congregation |
+| `members` | relation (up to 1000) | Accounts; each must belong to the congregation |
+
+### users
+
+PocketBase auth collection.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `email` | email | Sign-in identity. Saved lowercase; unique when not empty |
+| `password` | password | Bcrypt, at least 6 characters |
+| `verified` | bool | Email verified |
+| `name` | text | Required, 2–50 characters, pattern `^[A-Za-z][\w\s\.\-']*$`. Extra spaces are trimmed |
+| `disabled` | bool | A disabled account cannot sign in |
+| `assignment_emails` | bool | Opt-in: email me when a link is given to me. Off by default |
+| `last_login` | date | Set on every sign-in |
+| `unprovisioned_since`, `unprovisioned_warning_sent_at`, `unprovisioned_final_warning_sent_at` | date | Used by the no-role account job |
+| `inactive_warning_sent_at`, `inactive_final_warning_sent_at` | date | Used by the inactive account job. Cleared on sign-in |
+| `admin_alerted_at` | date | When superusers were alerted about the account |
+
+`last_login` and the lifecycle dates are hidden fields: only superusers and the
+server can read or set them.
+
+**Auth settings:**
+
+- Password sign-in with `email` as the identity.
+- OAuth2: Google and Apple, set up per environment. The provider's `name` maps to `name`. An OAuth2 email matches an existing account regardless of case.
+- Auth rule `disabled = false`. Disabling an account also refreshes its token key, which cancels existing sessions.
+- Sign-in lasts 30 days.
+- Email OTP: 4 digits, 180 seconds. MFA: email OTP as a second factor, 30-minute window, skipped for OAuth2.
+- New-location sign-in alerts are on.
+
+The snapshot ships OTP and MFA turned on, but `initial_user_auth.go` runs after it and
+sets them from `PB_OTP_ENABLED` and `PB_MFA_ENABLED` (on only when exactly `true`).
+That happens on the first migration run only; after that, change them in the
+PocketBase dashboard.
+
+## Audit Logs
+
+All four are superuser-only and written by the server. User relations come with an
+`*_email` copy, because accounts are deleted automatically and a deleted account
+blanks every relation to it. `changed_by` is empty when the actor is a superuser or a
+job, since they have no `users` record.
+
+| Collection | Written when | Main fields |
+|------------|-------------|-------------|
+| `addresses_log` | An address's status or not-home count changes | `address`, `congregation`, `territory` and `map` (plain text ids), `old_status`, `new_status`, `old_tries`, `new_tries`, `changed_by` (a name) |
+| `assignments_log` | A link is made (`assigned`), deleted (`unassigned`), expires (`expired`) or its assignees change (`reassigned`) | `assignment`, `congregation`, `map`, `user`, `assignees`, `assignee_emails`, `publisher`, `type`, `expiry_date`, `action`, `changed_by` |
+| `roles_log` | A role is `granted`, `changed` or `revoked` | `congregation`, `user`, `old_role`, `new_role`, `action`, `changed_by` |
+| `territories_log` | A territory is `reset`, has a `map_reset`, is `completed` or `deleted` | `congregation`, `territory` and `territory_code` (text), `action`, `details` (JSON), `changed_by` |
+
+`addresses_log` rows from before `old_tries` and `new_tries` existed hold 0 in both.
+
+## Assistant Collections
+
+Superuser-only; the assistant routes read and write them.
+
+| Collection | Holds |
+|------------|-------|
+| `assistant_conversations` | One per conversation: `congregation`, `user`, `title` (up to 120 characters), `last_question` |
+| `assistant_questions` | Each question: `question`, the `answer` with names as tokens, `tools` used, token counts, `rating` (-1, 0 or 1) and `reason`, `cards` (proposed changes and their outcome), `steps` (lookups and their rows, names included), `view` (the territory and map open), `status` |
+| `assistant_name_links` | A name an admin typed, reduced to its words (`alias`), and the account they confirmed it means. One account per alias per congregation |
+
+Deleting a conversation deletes its questions. `cleanUpAssistantQuestions` deletes
+conversations 90 days after their last question.
+
+## Analytics Views
+
+Five read-only SQL views, superuser-only. They hold no rows of their own and feed the
+monthly report.
+
+| View | What it shows |
+|------|---------------|
+| `analytics_maps` | Each map with its `aggregates` flattened into `done`, `not_done`, `not_home`, `dnc`, `invalid` columns, and its coordinates as `lat` and `lng` |
+| `analytics_territories` | Each territory with its congregation name, address count and a count per status |
+| `analytics_daily_status` | Status changes per day, congregation, territory and new status, from `addresses_log` |
+| `analytics_not_home` | Every not-home address, marked `maxed_out` or `retrying` against `max_tries` |
+| `analytics_user_audit` | Each account with `last_login`, days inactive, disabled and verified flags, role count and its congregations |
+
+## Business Rules
+
+### Progress
+
+Only addresses with at least one countable option count. `do_not_call` and `invalid`
+addresses leave the count entirely.
+
+```
+total     = done + not_done + not_home_at_limit + not_home_under_limit
+completed = done + not_home_at_limit
+progress  = round(completed / total * 100)
 ```
 
----
+- `not_home_at_limit` means `not_home_tries >= max_tries`. These count as completed.
+- When `max_tries` is zero or less, no not-home address ever counts as completed.
+- Rounding is to the nearest whole number, so 199 of 200 shows 100%.
 
-### 4. Addresses
+Territory progress comes from the maps, never from a fresh address scan:
 
-**Purpose:** Individual units or households within maps
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (denormalized, cascade delete) |
-| `territory` | relation | Yes | FK to Territories (denormalized, cascade delete) |
-| `map` | relation | Yes | FK to Maps (cascade delete) |
-| `floor` | number | Yes | Floor number (0-based) |
-| `code` | text | Yes | Unit/door code, min 1 char, pattern `^[a-zA-Z0-9-]+$` |
-| `status` | select | Yes | Address visit status |
-| `sequence` | number | Yes | Column order within the map |
-| `not_home_tries` | number | Auto | Counter for "not home" attempts |
-| `notes` | text | No | Field worker notes |
-| `last_notes_updated` | date | Auto | When notes last changed (via hook) |
-| `last_notes_updated_by` | text | Auto | Name of last note updater (via hook) |
-| `dnc_time` | date | No | When marked "do not call" |
-| `coordinates` | JSON | No | `null` or `{"lat": <float>, "lng": <float>}` |
-| `updated_by` | text | Auto | Server-derived name of the last updater |
-| `source` | select | No | How the address was created |
-| `created_by` | text | Auto | Server-derived name of the creator |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-There is **no** `type` field on `addresses`. Household options are linked through the `address_options` junction collection.
-
-**Status Values:**
-- `not_done` - Not yet visited (initial state)
-- `done` - Successfully completed
-- `not_home` - No one home (can retry)
-- `do_not_call` - Excluded from work
-- `invalid` - Address doesn't exist
-
-**Source Values:**
-- `app` - Created by a publisher or administrator in the app
-- `admin` - Created through an administrative action
-- `map_init` - Created when the map was initialized
-- `floor_copy` - Created by copying an existing floor
-
-**Coordinates:**
-`coordinates` is a single JSON column, shaped either `null` or `{"lat": <float>, "lng": <float>}`. There are **no** `latitude` / `longitude` columns anywhere in the schema.
-
-- `/address/update` and `/address/add` accept the value as raw JSON. An empty value or the literal `null` clears the field; anything else is stored verbatim.
-- Read endpoints return it as raw JSON or `null`.
-- The column has existed since the first backend commit, which is why the app's "capture this house's location from the device" feature needed **no migration** - it simply started populating a field that was already there.
-- `maps.coordinates` and `territories.coordinates` are separate fields of the same shape.
-
-**Indexes:**
-- `(code, map)` - Code lookup within a map
-- `(floor, map)` - Floor organization
-- `(map, status)` - Status distribution queries and map filtering
-- `(territory, status)` - Territory-wide status
-- `(source, created)` - New-address notification job
-
-The single-column `(map)` index was dropped as a redundant prefix of `(map, status)`. See [Index Strategy](#index-strategy).
-
-**Auto Hooks:**
-- A pre-save hook stamps `last_notes_updated` and `last_notes_updated_by` when `notes` changed
-- An after-update hook writes an `addresses_log` row for the status change
-- An after-update hook recalculates the map `aggregates` and rolls the result up to the territory, **in real time** - there is no aggregate cron job. Bulk operations set a `bulk_reset:<mapID>` flag in the application store to suppress per-address recalculation and then recalculate once at the end.
-- A `not_home_tries` increment on a `not_home` address triggers both the audit log and the aggregate recalculation even though the status string did not change, because the aggregate bucket moves.
-
-**Access Rules:**
-- **List:** Authenticated user **or** valid `link-id`; the filter must name a `map` and explicit `fields`. Link holders may name exactly one map, and it must be the linked map. Results are additionally pruned server-side to the caller's authorized maps.
-- **View/Create/Update/Delete:** Superuser only at the collection API level (all four rules are `null`).
-- **Application writes:** every mutation goes through the custom endpoints - `/address/update` and `/address/add` (valid `link-id` or any congregation role), and the administrator-only map endpoints for structural changes (`/map/code/add`, `/map/codes/update`, `/map/code/delete`, `/map/floor/add`, `/map/floor/remove`, `/map/reset`).
-- `updated_by` and `created_by` cannot be supplied by a client; the server derives the actor from the JWT user's name or, for link access, from the assignment's `publisher` field.
-
-**Example:**
-```json
-{
-  "id": "addr_123",
-  "congregation": "cong_123",
-  "territory": "terr_abc",
-  "map": "map_xyz",
-  "floor": 2,
-  "code": "201",
-  "status": "not_home",
-  "sequence": 5,
-  "not_home_tries": 2,
-  "notes": "Try after 6pm",
-  "last_notes_updated": "2026-08-19T14:30:00Z",
-  "last_notes_updated_by": "John Doe",
-  "coordinates": {"lat": 1.3521, "lng": 103.8198},
-  "source": "app",
-  "created_by": "John Doe",
-  "updated_by": "John Doe"
-}
+```
+territory.progress = round(SUM(maps.aggregates.completed) / SUM(maps.aggregates.total) * 100)
 ```
 
----
+A map with no countable addresses adds 0 of 0 and does not pull the figure down.
 
-### 5. Users
+Progress is recounted by a hook as writes land; there is no aggregate cron. A bulk
+operation sets `bulk_reset:<mapID>` in the app store so the per-address hook skips,
+then recounts once.
 
-**Purpose:** System user accounts with authentication
+### Resets
 
-**Type:** Auth collection (PocketBase user-auth-type), 17 fields
+A map or territory reset sets `done` and `not_home` addresses back to `not_done`.
+`do_not_call` and `invalid` stay as they are.
 
-**System Fields:**
+### Territory Rounds (S-13)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `email` | email | Yes | Login identity (unique where non-empty) |
-| `emailVisibility` | bool | Auto | Whether email is public (set true on create) |
-| `verified` | bool | Auto | Email verification status |
-| `password` | password | Yes | Bcrypt hashed (cost: 10, min 6 chars) |
-| `tokenKey` | text | Hidden | Token generation key (30-60 chars) |
+A round starts when a territory is created or reset, or when a map is reset after the
+previous round completed. It completes once all of these hold:
 
-**Custom Fields:**
+- territory progress is at or above `completion_threshold`;
+- every map with countable addresses was reset in this round, or created after it started;
+- some address was worked since the round started.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | text | Yes | Display name (2-50 chars) |
-| `disabled` | bool | No | Account disabled flag |
-| `last_login` | date | Auto | Last authentication timestamp (via hook) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-| `unprovisioned_since` | date | Auto | When the user was first seen with no role rows |
-| `unprovisioned_warning_sent_at` | date | Auto | Unprovisioned warning stamp |
-| `unprovisioned_final_warning_sent_at` | date | Auto | Unprovisioned final warning stamp |
-| `admin_alerted_at` | date | Auto | When superusers were alerted about the account |
-| `inactive_warning_sent_at` | date | Auto | Inactivity warning stamp |
-| `inactive_final_warning_sent_at` | date | Auto | Inactivity final warning stamp |
+The completion is dated by the last work in the round. Each event goes to
+`territories_log`.
 
-The six lifecycle date fields drive the daily unprovisioned-user and inactive-user jobs. A successful login clears both inactivity stamps.
+### Sequences
 
-**Name Validation Pattern:**
-`^[A-Za-z][\w\s\.\-']*$` (starts with letter, allows word chars, spaces, dots, hyphens, apostrophes)
-
-**Autogen Pattern:**
-`user[0-9]{5}[A-Za-z]` (e.g., user12345A)
-
-**Indexes:**
-- `email` (unique, partial: `WHERE email != ''`) - Fast auth lookup
-- `tokenKey` (unique) - Token validation
-
-**Auth Configuration:**
-- **Password Auth:** Enabled, identity field `email` (min 6 chars, bcrypt cost 10)
-- **OAuth2:** Google PKCE flow
-  - Maps `name` from OAuth provider
-  - Auto-creates user on first login
-- **MFA:** Enabled (duration: 1800s) with rule `@request.context != 'oauth2'` - so MFA is skipped for OAuth2 sign-in
-- **OTP:** Enabled (duration: 180s, length: **4 digits**)
-- **Auth Token:** Duration 1209600s (14 days)
-- **Verify Email:** Duration 604800s (7 days)
-- **Password Reset:** Duration 1800s (30 min)
-- **Email Change:** Duration 1800s (30 min)
-- **Auth Alert:** Enabled (notifies on login from new location)
-
-**MFA/OTP - two switches, both real:**
-Documentation elsewhere shows `PB_OTP_ENABLED=false` and `PB_MFA_ENABLED=false`, which looks like it contradicts the "Enabled" above. Both statements are true, because two different mechanisms write the same setting:
-
-1. The collection snapshot ships the `users` collection with **MFA and OTP enabled**, together with the durations and the 4-digit OTP length listed above. This is the state a database gets from importing the snapshot.
-2. The `initial_user_auth.go` migration then sets `users.OTP.Enabled` and `users.MFA.Enabled` from `PB_OTP_ENABLED` / `PB_MFA_ENABLED`, which **default to false**. The comparison is against the literal string `"true"`, so `TRUE`, `True` and `1` do not enable anything.
-
-Because that migration is one of the `initial_*.go` files, it runs *after* the snapshot (see [Migration & Schema Updates](#migration-schema-updates)) and therefore wins. Like every env var read inside a migration, it only takes effect on the **first** migration run against a given database; changing it later has no effect until the setting is changed in the admin UI.
-
-**There is no TOTP and there are no backup codes.** PocketBase MFA here is email one-time-password: a 4-digit code, valid for 180 seconds, delivered by email.
-
-**Access Rules:**
-- **List:** Administrator (in any congregation). The collection rule additionally restricts listing to `email~` / `name~` searches on verified users with an explicit `fields` parameter.
-- **View:** Own record always; otherwise Administrator
-- **Create:** Public - either an OAuth2 context, or a body carrying `email`, `name` and `password`
-- **Update:** Self only
-- **Delete:** Superuser only
-
-**File Token:** 120s duration
-
-**Relationships:**
-- 1:M with Roles
-- 1:M with Assignments
-
-**Example:**
-```json
-{
-  "id": "user_abc",
-  "email": "john.doe@example.com",
-  "name": "John Doe",
-  "verified": true,
-  "disabled": false,
-  "last_login": "2026-08-19T14:30:00Z"
-}
-```
-
----
-
-### 6. Roles
-
-**Purpose:** Permission assignments linking users to congregations
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `user` | relation | Yes | FK to Users (cascade delete) |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `role` | select | Yes | Permission level (single select) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Role Values - there are exactly three:**
-- `read_only` - View only access
-- `conductor` - Can manage assignments, addresses and territory resets
-- `administrator` - Full access
-
-This collection is the authoritative definition of what a "role" is in Ministry Mapper. **`publisher` is not a role and has no `roles` row.** A publisher is someone holding a valid assignment link: the credential is the `link-id` header, whose value is an `assignments` record id, and it comes with no user account and no login. So the system has **three congregation roles plus one link-based access path**, not four roles.
-
-The frontend keeps a separate client-side gating scale (`no_access: -1`, `read_only: 1`, `publisher: 2`, `conductor: 2`, `administrator: 3`). That is UI gating, not schema - `publisher` there is the level a link holder is treated as. There is likewise no "no access" or "delete access" role: removing someone's access means deleting their `roles` row.
-
-**Indexes:**
-- `(congregation, role)` - Role distribution within a congregation
-- `(user, congregation, role)` - Covering index for the per-user role lookup
-
-The `(user)` and `(user, congregation)` indexes were dropped as redundant prefixes of `(user, congregation, role)`. See [Index Strategy](#index-strategy).
-
-**Access Rules:**
-- **Create/Update/Delete:** Administrator
-- **List:** Authenticated user; with `congregation=` filters the caller must hold a role in each, and a `user=` filter is allowed only for the caller's own id
-- **View:** Superuser only (`viewRule` is `null`); role data reaches clients through the list endpoint
-
-**Relationships:**
-- M:N between Users and Congregations
-- Every create, role change and revocation writes a `roles_log` row
-
-**Business Rules:**
-- One role per user per congregation
-- Role determines permissions for all actions
-- Deleting a user's last role stamps `users.unprovisioned_since` and clears the unprovisioned warning stamps, restarting the grace period
-
-**Example:**
-```json
-{
-  "id": "role_xyz",
-  "user": "user_abc",
-  "congregation": "cong_123",
-  "role": "conductor"
-}
-```
-
----
-
-### 7. Assignments
-
-**Purpose:** Publisher access tokens for time-limited map access
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(25) | Yes | **Serves as the anonymous access token**, 25 chars matching `[a-zA-Z0-9]` |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `map` | relation | Yes | FK to Maps (cascade delete) |
-| `user` | relation | No | Publisher user (optional, no cascade delete) |
-| `type` | select | Yes | Assignment classification |
-| `expiry_date` | date | Yes | Automatic expiry timestamp |
-| `publisher` | text | No | Publisher name/identifier |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Assignment Types:**
-- `normal` - Regular territory work
-- `personal` - Personal ministry territory
-
-**Indexes:**
-- `(expiry_date)` - For the background cleanup job
-- `(user, created)` - User assignment history
-- `(map, expiry_date)` - Expiry check per map
-
-The single-column `(map)` index was dropped as a redundant prefix of `(map, expiry_date)`. See [Index Strategy](#index-strategy).
-
-**Access Rules:**
-- **Create/Delete:** Administrator or Conductor
-- **View:** User with a role in the assignment's congregation, OR a `link-id` equal to this record's id - a link may read only itself - and `expiry_date > now`
-- **List:** Authenticated user; `map=` filters require authorization for every map named, and another user's history requires Administrator or Conductor somewhere
-
-**Workflow:**
-1. A Conductor or Administrator creates the assignment via the `/territory/link` endpoint (any congregation role may mint a quicklink, but only for their own congregation's territory)
-2. The publisher receives the 25-character assignment id as the link token
-3. The publisher's requests carry that token as an HTTP header
-4. The server validates it in SQL on every request: `id = ? AND map = ? AND expiry_date > datetime('now')`
-5. A background job deletes expired assignments every 5 minutes and writes an `expired` row to `assignments_log`
-
-**Header Naming Trap:**
-The same header has two spellings depending on where you are looking:
-
-| Context | Spelling |
-|---|---|
-| Go handler code, and the header actually sent on the wire | `link-id` (hyphen) |
-| PocketBase API-rule expressions | `@request.headers.link_id` (underscore) |
-
-PocketBase normalizes header names to underscores inside rule expressions, so both appear in the schema and both are correct in their own context. The realtime path accepts either spelling inside the subscription's `options.headers`. Realtime subscriptions do not inherit the header from the HTTP session, so it must be passed explicitly in the subscription options.
-
-**Precedence:** a non-empty `link-id` decides the request on its own. If the link check fails the request is refused **even when the caller also presented a valid administrator JWT** - it never falls back to the role check. A link is scoped to exactly one map, and list or subscribe requests naming more than one map id are refused outright.
-
-**Audit Trail:** creation and deletion write `assignments_log` rows with actions `assigned` and `unassigned`; cron-driven expiry writes `expired`.
-
-**Example:**
-```json
-{
-  "id": "k3n8sq2vt7yb1dp9wx4gc6h0z",
-  "congregation": "cong_123",
-  "map": "map_xyz",
-  "user": "user_abc",
-  "type": "normal",
-  "expiry_date": "2026-08-20T14:30:00Z",
-  "publisher": "John Doe"
-}
-```
-
----
-
-### 8. Options
-
-**Purpose:** Household type classifications (customizable per congregation)
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `code` | text | Yes | Option identifier (e.g., "RES", "BUS") |
-| `description` | text | Yes | Human-readable label |
-| `is_countable` | bool | Yes | Include in progress calculations |
-| `is_default` | bool | Yes | Default option for new addresses |
-| `sequence` | number | Yes | Display/sort order (integer) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Indexes:**
-- `(congregation, sequence)` - Ordering within congregation
-- `(congregation, is_default)` - Find default option
-
-**Constraints:**
-- Exactly one `is_default = true` per congregation (enforced at application layer)
-- Codes unique per congregation
-- Sequences unique per congregation
-
-**Impact on Progress:**
-- Only addresses carrying at least one countable option (`is_countable = true`) are counted in progress at all
-- Non-countable options are tracked but excluded from the progress calculation
-- When an option is deleted, affected addresses receive the congregation's default option
-
-**Access Rules:**
-- **List:** Authenticated user or valid `link-id`; the filter must name a `congregation`
-- **View:** User with a role in the option's congregation, or a link valid for that congregation
-- **Create/Update/Delete:** `/options/update` endpoint (Administrator). All three collection-level rules are `null`.
-
-**Relationships:**
-- M:M with Addresses through the `address_options` junction collection
-
-**Example:**
-```json
-{
-  "id": "opt_res",
-  "congregation": "cong_123",
-  "code": "RES",
-  "description": "Residential",
-  "is_countable": true,
-  "is_default": true,
-  "sequence": 1
-}
-```
-
----
-
-### 9. Messages
-
-**Purpose:** Communications and notifications between users
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (cascade delete) |
-| `map` | relation | Yes | FK to Maps (cascade delete) |
-| `message` | text | Yes | Message content |
-| `created_by` | text | Yes | Name of creator |
-| `read` | bool | Yes | Whether read by administrator |
-| `pinned` | bool | Yes | Admin pinned instruction flag |
-| `type` | select | Yes | Intended recipient type |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Message Types:**
-- `publisher` - From publishers to admins
-- `conductor` - From conductors
-- `administrator` - Admin instructions (can be pinned)
-
-**Indexes:**
-- `(map, pinned, created)` - Recent pinned messages
-- `(map, type, pinned)` - Filter by recipient type and pin status
-- `(map, type, read)` - Unread count per type
-
-**Access Rules:**
-- **Create:** Any congregation role OR valid link access
-- **List:** Authenticated user or valid `link-id`; the filter must name a `map`
-- **Update/Delete:** Administrator
-- **View:** Superuser only (`viewRule` is `null`); messages reach clients through the list endpoint
-
-**Background Processing (all cron times UTC):**
-- `processMessages` at `:08` and `:38` - unread publisher messages emailed to administrators
-- `processInstructions` at `:18` and `:48` - pinned administrator instructions emailed to publishers
-- `processNotes` at `:28` - property note updates emailed to administrators
-
-**Example:**
-```json
-{
-  "id": "msg_abc",
-  "congregation": "cong_123",
-  "map": "map_xyz",
-  "message": "Please revisit unit 205",
-  "created_by": "John Doe",
-  "read": false,
-  "pinned": false,
-  "type": "publisher"
-}
-```
-
----
-
-### 10. Addresses Log
-
-**Purpose:** Audit trail of address status changes - every time an address status changes, a record is written here
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `address` | relation | Yes | FK to Addresses (no cascade delete) |
-| `congregation` | relation | Yes | FK to Congregations (no cascade delete) |
-| `territory` | text | Yes | Territory id, stored as plain text |
-| `map` | text | Yes | Map id, stored as plain text |
-| `old_status` | text | Yes | Previous address status value |
-| `new_status` | text | Yes | New address status value |
-| `changed_by` | text | No | Name of the actor, copied from `addresses.updated_by` |
-| `created` | date | Auto | Timestamp of the change |
-| `updated` | date | Auto | Last update timestamp |
-
-`territory` and `map` are plain text, not relations, so log rows survive the deletion of the records they describe.
-
-**Indexes:**
-- `(territory, created)` - Territory activity over time
-- `(map, created)` - Map activity over time
-
-**Relationships:**
-- M:1 with Addresses (each log entry belongs to one address)
-- M:1 with Congregations
-
-**Write Rules:**
-- Written by an after-update hook on `addresses`
-- Nothing is written when either status is empty
-- A row **is** written when the status is unchanged but `not_home_tries` increased on a `not_home` address, because the aggregate bucket moves
-
-**Access Rules:**
-- **All operations:** Superuser only. Every collection rule (list, view, create, update, delete) is `null`.
-
-**Example:**
-```json
-{
-  "id": "log_abc123",
-  "address": "addr_123",
-  "congregation": "cong_123",
-  "territory": "terr_abc",
-  "map": "map_xyz",
-  "old_status": "not_done",
-  "new_status": "not_home",
-  "changed_by": "John Doe"
-}
-```
-
----
-
-### 11. Assignments Log
-
-**Purpose:** Audit trail of assignment link grants, revocations and expiries
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `assignment` | text | Yes | The assignment id, stored as plain text |
-| `congregation` | relation | Yes | FK to Congregations (no cascade delete) |
-| `map` | relation | Yes | FK to Maps (no cascade delete) |
-| `user` | relation | No | FK to Users (no cascade delete) |
-| `publisher` | text | No | Publisher name recorded on the assignment |
-| `type` | text | No | The assignment's `type` at the time of the action |
-| `action` | text | Yes | What happened |
-| `expiry_date` | date | No | The assignment's expiry at the time of the action |
-| `changed_by` | relation | No | FK to Users - who performed the action |
-| `created` | date | Auto | Timestamp of the action |
-| `updated` | date | Auto | Last update timestamp |
-
-**Action Values:**
-- `assigned` - Link created
-- `unassigned` - Link deleted by a person
-- `expired` - Link removed by the 5-minute cleanup job
-
-**Indexes:**
-- `(map, created)` - Assignment history per map
-- `(user, created)` - Assignment history per user
-
-**Write Rules:**
-- Written by hooks on `assignments` create and delete, which run **after** the request succeeded, so a rejected request leaves no audit row
-- The expiry cleanup job writes its `expired` rows inside the cleanup transaction
-- `changed_by` is `""` when the actor is a superuser or the cron job. A superuser has no `users` record, and passing a superuser id into a relation pointing at `users` would fail validation and abort the audit write.
-
-**Access Rules:**
-- **All operations:** Superuser only. Every collection rule is `null`.
-
-**Example:**
-```json
-{
-  "id": "alog_abc123",
-  "assignment": "k3n8sq2vt7yb1dp9wx4gc6h0z",
-  "congregation": "cong_123",
-  "map": "map_xyz",
-  "user": "user_abc",
-  "publisher": "John Doe",
-  "type": "normal",
-  "action": "assigned",
-  "expiry_date": "2026-08-20T14:30:00Z",
-  "changed_by": "user_admin1"
-}
-```
-
----
-
-### 12. Roles Log
-
-**Purpose:** Audit trail of role grants, changes and revocations
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `congregation` | relation | Yes | FK to Congregations (no cascade delete) |
-| `user` | relation | Yes | FK to Users - whose role changed (no cascade delete) |
-| `old_role` | text | No | Role before the change |
-| `new_role` | text | No | Role after the change |
-| `action` | text | Yes | What happened |
-| `changed_by` | relation | No | FK to Users - who performed the action |
-| `created` | date | Auto | Timestamp of the action |
-| `updated` | date | Auto | Last update timestamp |
-
-**Action Values:**
-- `granted` - Role created; `new_role` is the new role
-- `changed` - Role updated; `old_role` is captured before the write
-- `revoked` - Role deleted; `old_role` is the removed role and `new_role` is `""`
-
-**Indexes:**
-- `(congregation, created)` - Role activity per congregation
-- `(user, created)` - Role history per user
-
-**Write Rules:**
-- Written by hooks on `roles` create, update and delete, all running after the request succeeded
-- A no-op update where the old and new role are identical writes nothing
-- `changed_by` is `""` for superuser actors, for the same relation-validation reason as `assignments_log`
-
-**Access Rules:**
-- **All operations:** Superuser only. Every collection rule is `null`.
-
-**Example:**
-```json
-{
-  "id": "rlog_abc123",
-  "congregation": "cong_123",
-  "user": "user_abc",
-  "old_role": "read_only",
-  "new_role": "conductor",
-  "action": "changed",
-  "changed_by": "user_admin1"
-}
-```
-
----
-
-### 13. Address Options
-
-**Purpose:** Tracks which household options (from the `options` collection) apply to individual addresses - the junction table for the Address to Option many-to-many relationship
-
-**Type:** Base collection
-
-**Fields:**
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | text(15) | Yes | Auto-generated unique ID |
-| `address` | relation | Yes | FK to Addresses (cascade delete) |
-| `map` | relation | Yes | FK to Maps (denormalized for fast queries) |
-| `option` | relation | Yes | FK to Options |
-| `congregation` | relation | Yes | FK to Congregations (denormalized for fast queries) |
-| `created` | date | Auto | Creation timestamp |
-| `updated` | date | Auto | Last update timestamp |
-
-**Indexes:**
-- `(address, option, map)` - **Unique**; one row per address/option/map triple
-- `(map)` - Fetch every option assignment for a map in one query
-
-**Relationships:**
-- M:1 with Addresses
-- M:1 with Options
-- M:1 with Maps
-- M:1 with Congregations
-
-**Business Rules:**
-- Every address must have at least one row here; new addresses receive the congregation's default option
-- An address with no countable option is uncountable and never appears as "still needs a call"
-
-**Access Rules:**
-- **List:** Authenticated user or valid `link-id`; the filter must name a `map` and explicit `fields`
-- **View:** Authenticated user or valid `link-id`, checked against the record's map
-- **Create/Update/Delete:** Superuser only at the collection API level (all three rules are `null`); the application writes these rows through `/address/add`, `/address/update` and `/options/update`
-
-**Example:**
-```json
-{
-  "id": "aopt_abc123",
-  "address": "addr_123",
-  "map": "map_xyz",
-  "option": "opt_res",
-  "congregation": "cong_123"
-}
-```
-
----
-
-## Analytics Collections
-
-Analytics collections are **read-only SQL views**, not tables: they hold no rows of their own and are computed at query time from `maps`, `territories`, `addresses`, `addresses_log`, `users` and `roles`. All five have every API rule set to `null`, so they are readable by superusers only, and they are the data source for the monthly territory activity report. These collections are managed internally and their exact fields may evolve over time; they are documented here by purpose rather than individual fields.
-
-### analytics_territories
-
-**Purpose:** Territory-level rollup - joins territories to their addresses and congregation, and reports the congregation name, total address count and a count per status alongside the stored territory progress.
-
-### analytics_maps
-
-**Purpose:** Map-level rollup - flattens each map's `aggregates` JSON into `done` / `not_done` / `not_home` / `dnc` / `invalid` columns and its `coordinates` JSON into `lat` / `lng`, next to the map's code, type, sequence and progress.
-
-### analytics_daily_status
-
-**Purpose:** Daily status-change counts derived from `addresses_log`, grouped by day, congregation, territory and new status. Powers day-over-day and week-over-week trend reporting.
-
-### analytics_not_home
-
-**Purpose:** Every address currently marked `not_home`, joined to its congregation's `max_tries` and labelled `maxed_out` or `retrying`. Used to surface follow-up targets and persistently unreachable addresses.
-
-### analytics_user_audit
-
-**Purpose:** User accountability view - name, email, `last_login`, computed `days_inactive`, disabled and verified flags, role count and a concatenated list of "congregation (role)". Ordered so that users with no roles come first, then the most inactive.
-
-> **Note:** Analytics collections are views over the operational tables. They are never written to - reads should go through the reporting layer, and application code should not attempt to insert or update rows here.
-
----
-
-## PocketBase System Collections
-
-Five system collections are owned and managed by PocketBase itself. They are listed for completeness; application code does not read or write them directly.
-
-- `_superusers` - superuser (admin) accounts, separate from `users`
-- `_mfas` - in-flight multi-factor authentication challenges
-- `_otps` - issued one-time passwords
-- `_externalAuths` - links between a `users` record and an OAuth2 provider identity
-- `_authOrigins` - remembered device fingerprints, used by the new-location auth alert
-
----
-
-## Database Technology
-
-**Engine:** SQLite via PocketBase (modernc.org/sqlite v1.57.0)
-
-**Features:**
-- Pure Go implementation (CGo-free) - enables cross-platform compilation
-- Based on C SQLite transpiled to Go using ccgo/v4
-- Actively maintained with regular security updates
-
-**SQL Features Used:**
-- JSON fields for flexible data (coordinates, aggregates), read with `json_extract`
-- Composite indexes for query optimization
-- Transactions for ACID compliance
-- SQL views for the analytics layer
-
-**Advantages:**
-- Self-contained file-based database
-- No separate database service needed
-- Perfect for self-hosted deployments
-- No CGO dependency enables static binary builds
-- Proven stability with security patches
-
----
-
-## Index Strategy
-
-**Total: 29 indexes across the 13 application collections**, counted after the redundant-index migration below. The five analytics views carry no indexes of their own; the PocketBase system collections carry theirs.
-
-| Collection | Indexes |
-|--------------|---------|
-| `users` | 2 |
-| `congregations` | 0 |
-| `territories` | 1 |
-| `maps` | 3 |
-| `addresses` | 5 |
-| `address_options` | 2 |
-| `options` | 2 |
-| `assignments` | 3 |
-| `roles` | 2 |
-| `messages` | 3 |
-| `addresses_log` | 2 |
-| `assignments_log` | 2 |
-| `roles_log` | 2 |
-
-### Dropped Redundant Indexes
-
-Migration `1786627200_drop_redundant_indexes.go` dropped six indexes. Each was a strict leading prefix of a wider index that already answers the same queries, so SQLite can use the wider index for both:
-
-| Dropped | Collection | Covered instead by |
-|---------|------------|--------------------|
-| `idx_7CBdHug (map)` | `addresses` | `idx_Fx581hd (map, status)` |
-| `idx_O2TlLJr (territory)` | `maps` | `idx_TzbzxPXi9e (territory, sequence)` |
-| `idx_Otsl0yR (congregation)` | `territories` | `idx_fMh5sfU (congregation, code)` |
-| `idx_pI4sxv2 (map)` | `assignments` | `idx_Su1rP10S5r (map, expiry_date)` |
-| `idx_iPooFW46s8 (user)` | `roles` | `idx_PUEoaq44d4 (user, congregation, role)` |
-| `idx_Dya44KEsGS (user, congregation)` | `roles` | `idx_PUEoaq44d4 (user, congregation, role)` |
-
-This was verified against a copy of production data holding 1,160,985 addresses: every affected query keeps an indexed search, and both `roles` lookups stay covering. The result is roughly 27 MB reclaimed and six fewer index writes on every address insert. The migration is idempotent - it skips collections and indexes that are already in the desired state, so it is safe on a fresh database.
-
-### Deliberately Kept: `addresses.idx_4xBUDiPsKJ (source, created)`
-
-This index is about 38 MB for a few hundred matching rows, which looks like an obvious candidate for a partial index on `source = 'app'`. It is kept in full on purpose. PocketBase compiles the literal in `source = 'app'` down to a **bound parameter**, and SQLite cannot prove that a bound parameter satisfies a partial-index predicate. A partial index would therefore be ignored and the query would fall back to a full table scan.
-
-### Freelist and VACUUM
-
-Dropping an index returns its pages to the SQLite **freelist**, not to the filesystem: the database file does not shrink on its own. Reclaiming that space requires a manual `VACUUM`, which **cannot** be run from a migration because migrations execute inside a transaction. Plan it as a separate maintenance step during a quiet window.
-
----
-
-## Key Relationships
-
-| Relationship | Cardinality | Cascade Behavior |
-|--------------|-------------|------------------|
-| Congregation → Territory | 1:M | Delete cascade |
-| Congregation → Map | 1:M | Delete cascade |
-| Congregation → Address | 1:M | Delete cascade |
-| Congregation → Option | 1:M | Delete cascade |
-| Congregation → Role | 1:M | Delete cascade |
-| Congregation → Assignment | 1:M | Delete cascade |
-| Congregation → Message | 1:M | Delete cascade |
-| Territory → Map | 1:M | Delete cascade |
-| Territory → Address | 1:M | Delete cascade (denormalized) |
-| Map → Address | 1:M | Delete cascade |
-| Map → Assignment | 1:M | Delete cascade |
-| Map → Message | 1:M | Delete cascade |
-| Address → address_options | 1:M | Delete cascade |
-| Option → address_options | 1:M | No cascade; handled by `/options/update` |
-| Address ↔ Option | M:M | Through `address_options` |
-| User → Role | 1:M | Delete cascade |
-| User → Assignment | 1:M | No cascade; assignments are kept |
-| Address → addresses_log | 1:M | No cascade; log rows are retained |
-| Assignment → assignments_log | 1:M | No cascade; `assignment` is a plain id |
-| Role change → roles_log | 1:M | No cascade; references `user` and `congregation` |
-
----
-
-## Sequences
-
-"Sequence" means two different things in this schema, and they are unrelated:
+Two unrelated fields share the name:
 
 | Field | Scope | Meaning |
 |-------|-------|---------|
-| `addresses.sequence` | Per map | **Column ordering of the map grid.** Shared by every floor of the same `code` |
-| `maps.sequence` | Per territory | **Display order of maps** in the territory list |
+| `addresses.sequence` | Per map | Column order of the grid; one value per `code`, shared across floors |
+| `maps.sequence` | Per territory | Order of maps in the territory list |
 
-**Invariant: one `sequence` per `code` per map.** Two codes sharing a sequence puts a unit's cells under its neighbour's column header, and because the Excel report keys its grid on `sequence`, the second of a tied pair silently overwrites the first and disappears from the export.
+- New codes get the current highest sequence plus one.
+- `/maps/sequence` needs every map id in the territory and renumbers them 1 to N.
+- `/map/codes/update` needs a complete, duplicate-free order.
+- Gaps are fine; collisions are not. Two codes with the same sequence put one unit under its neighbour's column, and the Excel report drops one of them.
 
-Gaps in sequence values are legal; only collisions and partial payloads are refused. `/maps/sequence` and `/map/codes/update` both require a complete, duplicate-free ordering and renumber atomically. New collisions can no longer be introduced: `/map/code/add` and `/address/add` read the high-water mark inside their transaction, and `/map/floor/add` copies an existing floor's sequences.
-
-A console command repairs historical collisions:
+The `fix-sequences` command repairs old collisions:
 
 ```bash
 ./main fix-sequences [--apply] [--include-unclear] [--map <id>]
 ```
 
-It is a **dry run unless `--apply`** is passed. It detects both violations - two codes sharing a sequence, and one code holding two sequences - and renumbers affected maps to `0..N-1` while preserving the map's own column direction (a corridor numbered high-to-low is as normal as low-to-high). Maps where a code holds more than one sequence are skipped, because renumbering cannot decide which duplicate to keep; maps with no dominant column direction are reported as UNCLEAR and skipped unless `--include-unclear` is passed. The repair writes with raw SQL, so it does not stamp `updated` / `updated_by` and does not broadcast realtime events to publishers working the map.
+It is a dry run unless you pass `--apply`. It writes with raw SQL, so it fires no
+realtime events and does not change `updated` or `updated_by`.
 
----
+### Floors and Codes
 
-## Business Rules
+- Adding a floor copies the codes of the current top or bottom floor.
+- Removing the last floor, or deleting the last code, is refused.
 
-### Progress Calculation
+## Relationships and Cascades
 
-Only addresses carrying at least one **countable** household option are counted at all. Addresses with status `do_not_call` or `invalid` are excluded from the denominator entirely.
+| Relationship | On delete |
+|--------------|-----------|
+| Congregation → territories, maps, addresses, options, roles, groups, assignments, messages | Cascade |
+| Territory → maps, addresses | Cascade |
+| Map → addresses, assignments, messages | Cascade |
+| Address → address_options | Cascade |
+| User → roles | Cascade |
+| User → assignments (`user`, `assignees`) | No cascade; the link stays |
+| Option → address_options | No cascade; `/options/update` moves addresses to the default option |
+| Any record → audit logs | No cascade; log rows stay |
 
-**Map progress:**
-```
-total     = done + not_done + not_home_max_tries + not_home_less_tries
-completed = done + not_home_max_tries
-progress  = round(completed / total * 100)
-```
+Deleting a territory through `/territory/delete` removes its maps and addresses with
+raw SQL, so publishers working those maps get no flood of realtime events.
 
-- `not_home_max_tries` are `not_home` addresses whose `not_home_tries` has reached the congregation's `max_tries`. They count as **completed**.
-- `not_home_less_tries` are `not_home` addresses still within the limit. They count towards `total` but not towards `completed`.
-- Rounding is arithmetic rounding, not truncation: 199 of 200 renders as 100%, not 99%.
-- If `max_tries <= 0` the congregation has **no limit**, so nothing is ever completed through the not-home path.
+## Indexes
 
-**Territory progress** is derived from the map aggregates, never from a fresh address scan:
-```
-territory.progress = round(
-    SUM(json_extract(maps.aggregates, '$.completed')) /
-    SUM(json_extract(maps.aggregates, '$.total')) * 100
-)
-```
-A map with no countable addresses contributes 0/0 and is invisible to the percentage rather than dragging it down.
+| Collection | Indexes |
+|------------|---------|
+| `users` | `email` (unique, non-empty only), `tokenKey` (unique) |
+| `territories` | `(congregation, code)` |
+| `maps` | `(territory, code)`, `(territory, sequence)`, `(congregation)` |
+| `addresses` | `(code, map)`, `(floor, map)`, `(map, status)`, `(territory, status)`, `(source, created)` |
+| `address_options` | `(address, option, map)` unique, `(map)` |
+| `options` | `(congregation, sequence)`, `(congregation, is_default)` |
+| `assignments` | `(expiry_date)`, `(user, created)`, `(map, expiry_date)` |
+| `messages` | `(map, pinned, created)`, `(map, type, pinned)`, `(map, type, read)` |
+| `roles` | `(congregation, role)`, `(user, congregation, role)` |
+| `groups` | `(congregation, name)` unique |
+| `addresses_log` | `(territory, created)`, `(map, created)`, `(congregation, created)` |
+| `assignments_log` | `(map, created)`, `(user, created)` |
+| `roles_log` | `(congregation, created)`, `(user, created)` |
+| `territories_log` | `(territory, created)`, `(congregation, created)` |
+| `assistant_conversations` | `(congregation, user, last_question)` |
+| `assistant_questions` | `(congregation, created)`, `(conversation, created)` |
+| `assistant_name_links` | `(congregation, alias)` unique |
 
-**About `max_tries`:** it is a per-congregation setting with no universal default. `/link/map` coalesces a missing value to **1**, and the seed and example data in this documentation use **3**. Do not assume a value when reading a congregation's records.
+`congregations` has none; it is always read by id.
 
-### Address Lifecycle
+## Migrations
 
-```
-not_done → not_home (retry attempts) → done
-        → do_not_call (excluded)
-        → invalid (excluded)
-```
+`serve` applies pending migrations on every start, in every environment. Automigrate,
+which writes migration files from dashboard edits, runs only under `go run`.
 
-`do_not_call` and `invalid` leave the progress denominator entirely; a `not_home` address re-enters `completed` once its tries reach `max_tries`.
+PocketBase runs migrations in filename order, and digits sort before letters, so the
+`initial_*.go` files run **after** the numbered ones.
 
-### Auto-Update Triggers
+| Migration | What it does |
+|-----------|-------------|
+| `1790062397_collections_snapshot.go` | The base schema: 23 collections, imported with `deleteMissing` |
+| `1790200000_basic_territory_view_rule.go` | Territory view rule back to "signed in"; scope moved to hooks |
+| `1790663116_roles_require_user_congregation.go` | Deletes roles missing a user or congregation, then makes both required |
+| `1791882773_territory_rounds.go` | Adds `territories_log`, the round fields and `completion_threshold`; backfills completed territories |
+| `1793580309_addresses_log_tries.go` | Adds `old_tries` and `new_tries` to `addresses_log` |
+| `1793628820_log_user_emails.go` | Adds `*_email` copies to the audit logs |
+| `1793976436` to `1793976439` | Assistant question log, conversations, rate limits, the `disabled = false` auth rule, and stored answer detail |
+| `1794799632_publisher_role.go` | Adds the `publisher` role and `assignments.assignees` |
+| `1794900000`, `1795300000` | Link email setting, ending as the opt-in `users.assignment_emails` |
+| `1795000000_assistant_name_links.go` | Adds `assistant_name_links` |
+| `1795100000_users_sign_in_length.go` | Sign-in length 30 days (keeps a longer value set in the dashboard) |
+| `1795400000_groups.go` | Adds `groups` |
+| `1796100000_user_search_rate_limit.go` | Rate limit for `/user/search` |
+| `1796200000_trim_user_names.go` | Trims extra spaces in existing names |
+| `1796300000_close_users_list.go` | Users list becomes superuser-only |
+| `1796400000_hide_user_lifecycle_fields.go` | Hides `last_login` and the lifecycle dates |
+| `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` |
+| `initial_google_oauth.go` | Adds Google OAuth2 when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
+| `initial_origins.go` | Adds `origin` and `timezone` if missing |
+| `initial_settings.go` | App name and URL, SMTP, batch API and rate-limit rules from the environment |
+| `initial_user_auth.go` | Sets OTP and MFA from `PB_OTP_ENABLED` and `PB_MFA_ENABLED` |
 
-1. **Address Update:**
-   - Updates `last_notes_updated` and `last_notes_updated_by` if notes changed
-   - Writes an `addresses_log` row for the status change
-   - Recalculates the map `aggregates` and `progress` **in real time**, then rolls the result up to the territory. This replaced an earlier batch cron job - there is no aggregate cron.
-   - Skips the recalculation entirely when neither `status` nor `not_home_tries` changed, so a notes-only edit does no aggregate work
+Test seed data lives in `initial_test_data.go`, behind the `testdata` build tag, so it
+never reaches a production build.
 
-2. **Bulk Map Operations:**
-   - Set a `bulk_reset:<mapID>` flag in the application store before the transaction, so N address writes do not trigger N recalculations
-   - Clear the flag and recalculate once when the transaction finishes
+Environment variables read inside a migration take effect on the **first** run
+against a database only. Changing them later does nothing; change the setting in the
+PocketBase dashboard instead.
 
-3. **Assignment Creation:**
-   - Sets expiry from the congregation's `expiry_hours`
-   - Generates a unique 25-character id, which is itself the access token
-
-4. **Role Changes:**
-   - Write a `roles_log` row on grant, change and revocation
-   - Deleting a user's last role restarts their unprovisioned grace period
-
----
-
-## Migration & Schema Updates
-
-**Schema Snapshot:** `migrations/1777788260_collections_snapshot.go`
-
-The snapshot is a single generated JSON array imported with `deleteMissing = true`. That makes the snapshot **authoritative**: any collection that is not in it is dropped. It defines 21 collections (5 PocketBase system + 11 application + 5 analytics views); the two audit-log collections are added by a later migration.
-
-### Migration Order
-
-PocketBase runs registered migrations in **filename order**, and digits sort before letters - so the four `initial_*.go` files run **last**, after the snapshot. This is not obvious and it matters: settings, the bootstrap superuser and the Google OAuth2 provider are all applied on top of the imported collections, and `initial_user_auth.go` has the final word on the `users` MFA/OTP flags.
-
-1. `1767764876_initial_origins.go` - adds the `congregations.origin` and `congregations.timezone` select fields, idempotently
-2. `1777788260_collections_snapshot.go` - the whole schema, imported with `deleteMissing = true`
-3. `1778400000_create_log_collections.go` - creates `assignments_log` and `roles_log`, all API rules left `null`
-4. `1780000000_seed_test_data.go` - **test fixtures only**; guarded by the `testdata` build tag, so it is never compiled into a production binary
-5. `1780000001_add_bulk_reset_address_source.go` - adds `bulk_reset` to the `addresses.source` select values
-6. `1780000002_remove_bulk_reset_address_source.go` - reverses the previous migration after hook suppression moved to the application store; clears leftover `source = 'bulk_reset'` values
-7. `1781395200_backfill_map_territory_progress.go` - backfills `maps.aggregates.$.completed` / `$.total`, recomputes `maps.progress`, then recomputes `territories.progress` from the map JSON. Maps with no countable addresses are deliberately left untouched.
-8. `1786627200_drop_redundant_indexes.go` - drops the six redundant indexes described in [Index Strategy](#index-strategy)
-9. `initial_admin_usr.go` - bootstraps the `_superusers` record from `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD`; skips if that email already exists
-10. `initial_google_oauth.go` - appends the `google` OAuth2 provider to `users`, only when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set
-11. `initial_settings.go` - writes PocketBase settings from the environment: app name and URL, sender identity, SMTP, hidden controls, batch API limits and rate-limit rules
-12. `initial_user_auth.go` - sets `users.OTP.Enabled` and `users.MFA.Enabled` from `PB_OTP_ENABLED` / `PB_MFA_ENABLED`
-
-### Migration Process
-
-1. Migrations are applied **automatically when the server starts** (`serve`). There is no manual `./main migrate` step in the normal flow, and the bootstrap superuser is created as part of that first run.
-2. *Automigrate* - generating new migration files from schema edits made in the PocketBase admin UI - is a separate feature and is enabled **only under `go run`**. A compiled production binary never automigrates, so admin-UI schema changes there are not captured in code.
-3. Applied migrations are tracked in the `_migrations` system table.
-4. Environment variables read **inside** a migration only take effect on the **first** migration run against a given database. Changing them later does not re-apply them - this is the usual explanation for "I set the variable and nothing happened".
-5. Schema changes require a new migration file, named `<unix-timestamp>_snake_description.go`, registered with `m.Register(up, down)` and written to be idempotent.
-
----
+New migrations are named `<unix-timestamp>_description.go` and must be safe to run
+while the previous container is still serving.
 
 ## Next Steps
 
-- [Architecture](architecture.md) - System architecture
-- [Backend Setup](backend-setup.md) - Configure database
+- [Architecture](architecture.md) - How the parts fit together
+- [Backend Setup](backend-setup.md) - Configure the backend

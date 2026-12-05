@@ -1,460 +1,319 @@
 # Architecture Overview
 
-## System Architecture
+Ministry Mapper has two parts:
 
-Ministry Mapper consists of two main components working together:
+- **Front end** — a React app, built to static files and installable as a PWA. Repository: `ministry-mapper-v2`.
+- **Backend** — a Go program built on PocketBase, with an embedded SQLite database. Repository: `ministry-mapper-be`.
 
-### High-Level Architecture Diagram
+This page describes production as of front end **v2.17.2** and backend PocketBase **v0.43.0**.
+
+## System Diagram
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                     Client Applications                           │
-│         (Web UI, Installable PWA, PocketBase SDK clients)        │
-└──────────────────────────────┬───────────────────────────────────┘
-                               │
-                    HTTP REST API (Port 8080)
-                               │
-┌──────────────────────────────▼───────────────────────────────────┐
-│                    PocketBase Application                         │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ API Layer (internal/handlers/)                              │ │
-│  │ - Public / link-scoped routes (4 POST)                      │ │
-│  │ - Map & floor management (10 POST)                          │ │
-│  │ - Territory management (3 POST)                             │ │
-│  │ - Options & report generation (2 POST)                      │ │
-│  │ - Database health probe (1 GET)                             │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ Middleware Layer                                            │ │
-│  │ - Authentication & Authorization                            │ │
-│  │ - Error Capture (Sentry)                                    │ │
-│  │ - Request Logging                                           │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ Background Jobs (internal/jobs/)                            │ │
-│  │ - 8 scheduled tasks (cron-based, UTC)                      │ │
-│  │ - Feature flag control (LaunchDarkly)                      │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ Built-in Services                                           │ │
-│  │ - Authentication (Email/Password, OAuth2, OTP, MFA)        │ │
-│  │ - Real-time Events (SSE)                                   │ │
-│  │ - Admin Dashboard                                          │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-└────────────┬──────────────────────┬────────────────┬──────────────┘
-             │                      │                │
-             │                      │                │
-    ┌────────▼──────┐      ┌────────▼──────┐  ┌─────▼────────┐
-    │   SQLite       │      │  Sentry       │  │MailerSend    │
-    │   Database     │      │  (Error Track)│  │(Email)       │
-    │   (/app/pb_data)│      │               │  │              │
-    └────────────────┘      └────────────────┘  └──────────────┘
+│ Browser / installed PWA                                          │
+│ React app: staff shell, publisher "My Maps", share-link map page │
+└───────┬───────────────────────────────┬──────────────────────────┘
+        │ REST + realtime (SSE)         │ direct from the browser
+        │                               ▼
+        │                    Geoapify (tiles, search, routes)
+        │                    LaunchDarkly, Sentry, Umami
+┌───────▼──────────────────────────────────────────────────────────┐
+│ Backend container (port 8080)                                    │
+│                                                                  │
+│  PocketBase: auth, collection CRUD, realtime, admin dashboard    │
+│  Custom routes   /map/* /territory/* /address/* /assistant/* ... │
+│  Hooks           access scope, progress, audit logs, emails      │
+│  Scheduler       9 cron jobs, each behind a LaunchDarkly flag    │
+│  Assistant       OpenAI-backed Mapper Assistant                  │
+│                                                                  │
+│  SQLite in /app/pb_data ──── Litestream ────► Cloudflare R2      │
+└───────┬──────────────────────────────────────────────────────────┘
+        ▼
+  MailerSend (app email), SMTP (sign-in email), OpenAI,
+  LaunchDarkly, Sentry
 ```
 
-Every custom route is a `POST` except `GET /api/db-health`, the unauthenticated
-database health probe used by the hosting platform. Collection CRUD is served by
-PocketBase's own generated REST API at `/api/collections/{collection}/records`.
+Every custom route is a `POST` with a JSON body, except `GET /api/db-health`. Plain
+collection reads and writes use PocketBase's own REST API at
+`/api/collections/{collection}/records`.
 
 ## Technology Stack
 
-### Backend Stack
+### Backend
 
-| Layer | Technology | Version | Purpose |
-|-------|-----------|---------|---------|
-| **Language** | Go | 1.27 | Compiled backend |
-| **Backend Framework** | PocketBase | v0.40.0 | BaaS with SQLite, auth, realtime and admin UI |
-| **HTTP Routing** | PocketBase `router` package | bundled | PocketBase dropped Echo at v0.23; routing is now built in |
-| **Database Driver** | `modernc.org/sqlite` | v1.57.0 | Pure-Go SQLite driver — no C compiler, which is why the image builds with `CGO_ENABLED=0` |
-| **Query Builder** | pocketbase/dbx | v1.12.0 | Hand-written SQL for aggregates and scope checks |
-| **Validation** | ozzo-validation | v4.3.0 | Request payload validation |
-| **CLI** | Cobra | v1.10.2 | Console commands (`serve`, `fix-sequences`) |
-| **Container** | Docker | golang:1.27.0-alpine → alpine:3.24 | Multi-stage build, ~73.6 MB final image |
-| **Error Tracking** | sentry-go | v0.48.0 | Error and log forwarding |
-| **Email Service** | mailersend-go | v1.6.6 | Digest and report email |
-| **Feature Flags** | LaunchDarkly go-server-sdk | v7.15.6 | Job and feature gating |
-| **Report Generation** | Excelize | v2.11.0 | Excel reports |
-| **AI Summaries** | openai-go | v3.52.0 | SDK version — the model is named under External Integrations |
+| Layer | Technology | Version | Notes |
+|-------|-----------|---------|-------|
+| Language | Go | 1.27.4 | |
+| Framework | PocketBase | 0.43.0 | Auth, CRUD, realtime, admin UI and migrations |
+| Database driver | `modernc.org/sqlite` | 1.62.0 | Pure Go, so the image builds with `CGO_ENABLED=0` |
+| Query builder | `pocketbase/dbx` | 1.14.0 | Raw SQL for aggregates and access checks |
+| Validation | ozzo-validation | 4.4.1 | |
+| CLI | Cobra | 1.10.2 | `serve` and `fix-sequences` |
+| Error tracking | sentry-go | 0.50.0 | |
+| Email | mailersend-go | 1.11.0 | Digests, reports and notices |
+| Feature flags | LaunchDarkly go-server-sdk | 7.23.1 | |
+| Reports | Excelize | 2.11.1 | Excel workbooks |
+| AI | openai-go | 3.111.0 | Report summaries and the Mapper Assistant |
+| Container | Docker | `golang:1.27.4-alpine` → `alpine:3.24` | Includes the Litestream 0.5.18 binary for restores |
 
-### Frontend Stack
+### Front End
 
-Application version **2.7.2**.
+| Layer | Technology | Version | Notes |
+|-------|-----------|---------|-------|
+| Runtime | Node.js | >= 24.15 | Build toolchain only; CI uses Node 26 |
+| UI library | React | 19.3.1 | With the React Compiler (`babel-plugin-react-compiler` 1.0) |
+| Language | TypeScript | 7.0.2 | `strict` mode |
+| Build tool | Vite | 8.3.8 | Rolldown-based |
+| Routing | wouter | 3.13.0 | |
+| State | React hooks and narrow contexts | – | No state library |
+| Styling | Tailwind CSS | 4.3.5 | Theme tokens in `src/index.css`; no `tailwind.config` |
+| Components | shadcn/ui on Base UI (`@base-ui/react`) | 1.9.0 | Style `base-vega`; no Radix, no Bootstrap |
+| Icons | lucide-react | 1.77.0 | |
+| Animation | motion | 14.14.0 | |
+| Modals | NiceModal (`@ebay/nice-modal-react`) | 1.2.13 | |
+| Forms | react-hook-form | 7.92.0 | No schema library |
+| Maps | Leaflet + react-leaflet | 1.9.4 / 5.0.0 | |
+| Long lists | react-window | 2.5.3 | |
+| Drag and drop | @dnd-kit | core 6.3.1 | Reordering options and maps |
+| Translation | i18next + react-i18next | 27.2.2 / 18.0.3 | 8 languages: en, es, id, ja, ko, ms, ta, zh |
+| Offline storage | idb (IndexedDB) | 8.0.4 | Address cache and offline write queue |
+| Backend SDK | PocketBase JS SDK | 0.29.0 | |
+| Feature flags | launchdarkly-react-client-sdk | 3.9.4 | |
+| Error tracking | @sentry/react | 11.16.0 | |
+| PWA | vite-plugin-pwa | 2.0.0 | `generateSW`, auto-update |
+| Tests | Vitest | 5.1.1 | jsdom |
+| Lint and format | Oxlint / Oxfmt | 1.96.0 / 0.81.0 | No ESLint or Prettier |
 
-| Layer | Technology | Version | Purpose |
-|-------|-----------|---------|---------|
-| **Runtime** | Node.js | >=24.0.0 | Dev toolchain (CI pins Node 24) |
-| **Framework** | React | 19.2.8 | UI library, with the React Compiler enabled |
-| **Language** | TypeScript | 6.0.3 | Type safety, `strict: true` |
-| **Build Tool** | Vite | 8.2.0 | Rolldown-based dev server and bundler |
-| **Routing** | wouter | 3.10.0 | Minimal hook-based router |
-| **State Management** | React hooks + narrow contexts | - | No state library at all — no Redux, no Zustand, no TanStack Query |
-| **Styling** | Tailwind CSS | 4.3.3 | CSS-first configuration; there is no `tailwind.config` |
-| **Component Layer** | shadcn/ui on Base UI (`@base-ui/react`) | 1.7.0 | `components.json` style `base-vega`; no Bootstrap, no Radix |
-| **Icons** | lucide-react | 1.33.0 | Icon set |
-| **Animation** | motion | 13.1.0 | The Framer Motion successor |
-| **Forms** | react-hook-form | 7.85.0 | Form state, no schema resolver |
-| **Mapping** | Leaflet + react-leaflet | 1.9.4 / 5.0.0 | Interactive maps |
-| **Virtualization** | react-window | 2.3.0 | Long map and address lists |
-| **Drag & Drop** | @dnd-kit | core 6.3.1 | Reordering options and map sequences |
-| **Internationalization** | i18next + react-i18next | 26.3.6 / 17.0.11 | 8 in-app languages |
-| **Offline Storage** | idb (IndexedDB) | 8.0.3 | Address cache and the offline write queue |
-| **Backend SDK** | PocketBase JS SDK | 0.27.3 | REST + SSE client |
-| **Error Tracking** | @sentry/react | 10.70.0 | Error monitoring |
-| **PWA** | vite-plugin-pwa | 1.3.0 | Service worker and install support |
-| **Testing** | Vitest | 4.1.11 | Unit tests (jsdom, v8 coverage) |
-| **Code Quality** | ESLint + Prettier | 10.8.1 / 3.9.6 | Linting & formatting |
+## External Services
 
-## External Integrations
+| Service | Used by | Purpose |
+|---------|---------|---------|
+| **LaunchDarkly** | Both | Backend: one flag per cron job, `enable-report-ai-summary` and `enable-admin-assistant`. Front end: `enable-publisher-role`, `enable-admin-assistant` and a maintenance-mode flag |
+| **OpenAI** | Backend | Optional AI summaries in report and digest emails, and the Mapper Assistant. Needs `OPENAI_API_KEY` |
+| **MailerSend** | Backend | Digests, reports, role notices and link notices |
+| **SMTP** | Backend | PocketBase's own email: verification, password reset, OTP codes |
+| **Sentry** | Both | Errors. Projects `ministry-mapper-fe` and `ministry-mapper-be` |
+| **Umami** | Front end | Self-hosted, privacy-friendly analytics. Off unless `VITE_UMAMI_SRC_URL` and `VITE_UMAMI_WEBSITE_ID` are both set |
+| **Geoapify** | Front end | Map tiles (`osm-carto`), address autocomplete, and walking or driving routes. One key: `VITE_GEOAPIFY_API_KEY` |
+| **Google, Apple** | Backend | OAuth2 sign-in, configured per environment in the PocketBase dashboard |
+| **Cloudflare** | Hosting | DNS and CDN; R2 stores the Litestream database backups |
 
-### Third-Party Services
-
-| Service | Purpose | Notes |
-|---------|---------|-------|
-| **LaunchDarkly** | Feature flags & controlled rollouts | Gates the 8 background jobs plus a ninth, non-job flag for AI summaries; the job flags default to **enabled** when LaunchDarkly is unconfigured, while `enable-report-ai-summary` defaults to **disabled** |
-| **OpenAI (gpt-5.4-mini)** | AI-generated report and digest summaries | Optional; Chat Completions in JSON mode, temperature 0.3, 90-second timeout; requires both `OPENAI_API_KEY` and the LaunchDarkly flag |
-| **MailerSend** | Transactional email delivery | Reports, digests and account-lifecycle mail; report sends retry 3 times with backoff |
-| **Sentry** | Error tracking | Both stacks; the backend also mirrors PocketBase log rows into Sentry |
-| **Umami** | Privacy-friendly analytics | Optional; 23 custom event types. `VITE_UMAMI_SRC_URL` **and** `VITE_UMAMI_WEBSITE_ID` must both be set or initialization returns early; `VITE_UMAMI_DOMAINS` is optional |
-| **Geoapify** | Map tiles, geocoding and routing | The only geo provider. One key, `VITE_GEOAPIFY_API_KEY`, covers `osm-carto` tiles (retina-aware, max zoom 20), address autocomplete, and walking/driving routes |
-| **Google OAuth2** | Social sign-in | Requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the backend |
-
-## Data Architecture
-
-### Entity Relationship Model
-
-The system organizes data hierarchically with congregation-level isolation:
+## Data Model
 
 ```
-Congregation (Organization boundary)
-    ├── Territory (Geographic region)
-    │   └── Map (Building/Location)
-    │       ├── Address (Individual unit)
-    │       │   └── Address Option (Household type, junction row)
-    │       ├── Assignment (Publisher link)
-    │       └── Message (Feedback / pinned instruction)
-    ├── Option (Household type classification)
-    ├── User (System user)
-    │   └── Role (One per user, per congregation)
-    └── Audit logs (Addresses Log, Assignments Log, Roles Log)
+Congregation
+ ├── Territory ── Map ── Address ── Address Option ──► Option
+ │                 ├── Assignment (share link, given to accounts)
+ │                 └── Message
+ ├── Option (household types)
+ ├── Role ◄── User
+ ├── Group (members for the member picker)
+ └── Audit logs, assistant history
 ```
 
-### Core Collections
+Almost every record belongs to one congregation, and access checks start there. See
+[Data Models & Schema](data-models.md) for each collection and its fields.
 
-The whole schema lives in one authoritative snapshot migration, applied with
-`deleteMissing` enabled, plus a later migration that adds the two newest audit-log
-collections. That is **23 collections**: 13 application collections, 5 read-only
-analytics views, and PocketBase's own 5 system collections.
+## Front End
 
-**1. Congregations** - Organization settings and boundaries
-- Controls multi-tenant isolation
-- Defines assignment link duration (`expiry_hours`) and the not-home retry limit (`max_tries`)
-- Regional settings: `timezone` (20 IANA zones) and `origin` (13 country codes)
+### Routes
 
-**2. Territories** - Geographic divisions
-- Contains multiple maps
-- Stores a boundary polygon and an aggregate completion percentage
-- Progress is summed from its maps' aggregates, never from an address scan
+| Path | Page |
+|------|------|
+| `/` | Sign-in; once signed in, the staff shell (`src/pages/admin`), or the publisher page (`src/pages/publisher`) for an account whose only role is publisher |
+| `/signup` | Create an account |
+| `/forgot` | Ask for a password reset |
+| `/map/:id` | The map page for a share link. `:id` is the link token |
+| `/usermgmt` | Email verification and password reset landing page |
+| `/auth/callback` | Finishes Google and Apple sign-in |
+| `*` | Not found |
 
-**3. Maps** - Specific locations (buildings)
-- `type` is `single` (landed houses) or `multi` (floors and units)
-- Optional `coordinates` for map view and proximity sorting
-- Holds the `aggregates` JSON progress snapshot and an integer `progress`
+Every page is lazy-loaded.
 
-**4. Addresses** - Individual units/households
-- Status tracking: `not_done`, `done`, `not_home`, `do_not_call`, `invalid`
-- `not_home_tries`, visit notes, floor, unit code and column `sequence`
-- `source` records how the row was created: `app`, `admin`, `map_init`, `floor_copy`
-- Location is a single `coordinates` JSON column (`{"lat": …, "lng": …}` or null) — there are no separate latitude/longitude fields
-
-**5. Address Options** - Household types per address
-- A junction collection between addresses and options
-- Only addresses carrying at least one countable option count towards progress
-
-**6. Options** - Household type classifications
-- Customizable per congregation, with a display sequence and one default
-- Countable vs non-countable types
-- Affects progress calculations
-
-**7. Users** - System accounts
-- Email/password or OAuth2 (Google) authentication
-- Email OTP and MFA supported by PocketBase
-- `last_login` plus the account-lifecycle warning stamps
-
-**8. Roles** - Permission assignments
-- One row per user, per congregation
-- Exactly three values: `read_only`, `conductor`, `administrator`
-- Publisher is **not** a role — see Security Architecture
-
-**9. Assignments** - Publisher access tokens
-- The record id is a 25-character token and *is* the shareable link
-- Scoped to exactly one map, with an expiry date
-- Cleaned up by a background job that logs each expiry
-
-**10. Messages** - Communications
-- `type` is `publisher`, `conductor` or `administrator`
-- Publisher feedback, plus pinned administrator instructions
-- Drives the message and instruction digest emails
-
-**11. Addresses Log** - Address status audit trail
-- One row per status change, including a not-home retry increment
-- Superuser-only; feeds the daily-status analytics view
-
-**12. Assignments Log** - Assignment audit trail
-- Actions: `assigned`, `unassigned`, `expired`
-- Records the map, user, publisher name, type and expiry date
-
-**13. Roles Log** - Role audit trail
-- Actions: `granted`, `changed`, `revoked`, with the old and new role
-- `changed_by` is empty for superuser actions, which have no user record
-
-**Analytics views** - Five read-only SQL views, superuser-only: `analytics_maps`,
-`analytics_territories`, `analytics_daily_status`, `analytics_not_home` and
-`analytics_user_audit`. They back the monthly report and its AI summary.
-
-**PocketBase system collections** - `_superusers`, `_mfas`, `_otps`,
-`_externalAuths` and `_authOrigins`, managed by PocketBase itself.
-
-## Frontend Architecture
-
-### Component Organization Pattern
-
-Ministry Mapper uses a **feature-based component organization**. Counts below are
-as of application version 2.7.2:
+### Code Layout
 
 ```
-Pages (wouter routes)
-  ├── /              Front page: sign-in, verification, or the admin app
-  ├── /signup        Account creation
-  ├── /forgot        Password reset request
-  ├── /map/:id       Publisher territory slip (link token, no login)
-  ├── /usermgmt      Email verification and password reset landing
-  ├── /auth/callback OAuth2 redirect target
-  └── *              Not found
-
-Components (src/components/)
-  ├── ui/          33 shadcn primitives built on Base UI
-  ├── navigation/  30 components
-  ├── modal/       24 dialogs, sheets and flows
-  ├── form/        15 components
-  ├── statics/     13 static pages and placeholders
-  ├── map/          8 Leaflet components
-  ├── table/        8 address grid components
-  ├── middlewares/  6 providers and gates
-  └── common/       4 shared wrappers
-
-Business Logic (src/hooks/) — 28 hooks, including
-  ├── useTerritoryManagement
-  ├── useMapManagement
-  ├── useCongManagement
-  ├── useModalManagement
-  ├── useRealtimeSubscription
-  ├── useSmartSync
-  └── useNetworkStatus
-
-Utilities & Types (src/utils/)
-  ├── interface.ts   TypeScript interfaces
-  ├── constants.ts   Access levels, field projections, timers
-  ├── helpers/       20 helper modules
-  ├── pocketbase.ts  SDK wrapper with retry and cancellation keys
-  ├── policies.ts    Authorization policies
-  └── i18n/          8 locales, lazily loaded
+src/
+├── pages/           routes; admin/ is the staff shell, publisher/ the "My Maps" page
+├── components/
+│   ├── ui/          shadcn primitives on Base UI
+│   ├── common/      app-wide composites (list panel, member picker, assistant dock)
+│   ├── navigation/  lists, map views, People screen
+│   ├── modal/       dialogs, sheets and assistant cards
+│   ├── table/       the address grid
+│   ├── map/         Leaflet pieces
+│   └── form/, middlewares/, statics/
+├── hooks/           business logic as useX hooks (useAdminData, useMyLinks,
+│                    useSmartSync, useRealtime, useAssistant, ...)
+├── utils/           pocketbase.ts, smartsync.ts, appUpdate.ts, analytics.ts,
+│                    assistantActions.ts, policies.ts, constants.ts
+├── lib/             launchdarkly.ts, motion.ts
+└── i18n/            8 locales, loaded on demand
 ```
 
-### State Management Strategy
+### State and Data Flow
 
-**Four-Layer Approach:**
+There is no state library. State lives in page-level containers. Logic sits in hooks
+that receive setters. Contexts are small and purpose-built. Preferences go to
+`localStorage`; address data and queued edits go to IndexedDB.
 
-1. **Narrow Contexts** - Theme, language, network status, release notes, offline sync
-2. **Custom Hooks** - Domain-specific logic and data
-3. **Local Component State** - UI toggles and forms
-4. **Persistent State** - localStorage for preferences, IndexedDB for cached addresses and queued edits
+A user action flows like this: a component calls a hook; the hook calls a helper in
+`src/utils/pocketbase.ts`; the backend checks access, saves, and runs its hooks; the
+change comes back to every open client over realtime.
 
-**Benefits:**
-- No state library at all, so no store to keep in sync
-- Simpler data flow
-- Better code splitting
-- Easier testing
+Two rules keep requests cheap and correct:
 
-### Data Flow Pattern
+- Server logic is called through `callFunction(path, {method, body})`, which posts to a custom route.
+- Every list or subscribe call names its `fields` and a `requestKey`. Reads and updates retry on transient errors through `withRetry`.
 
-```
-User Action
-    ↓
-Component Event Handler
-    ↓
-Custom Hook (validation, state management)
-    ↓
-PocketBase Utils (CRUD, retry, cancellation)
-    ↓
-PocketBase Backend (permissions, hooks, database)
-    ↓
-Real-time Subscription (SSE)
-    ↓
-UI Auto-updates
-```
+### Offline Edits (SmartSync)
 
-## Key Design Patterns
+Address changes from the map page and the staff shell do not go straight to the
+server. They go into an IndexedDB queue first (`src/utils/smartsync.ts`, database
+`ministry-mapper-smartsync`). So a publisher in a lift lobby with no signal can keep
+working.
 
-| Pattern | Usage | Purpose |
-|---------|-------|---------|
-| **Middleware Wrapper** | Sentry integration | Centralized error tracking |
-| **Event Hooks** | PocketBase lifecycle | Automatic updates |
-| **Job Scheduler** | Cron with feature flags | Scheduled operations |
-| **Transaction Pattern** | Database operations | Data consistency |
-| **Link-Based Access** | Assignment tokens | Anonymous access |
-| **Hook-Driven Aggregation** | `OnRecordAfterUpdateSuccess("addresses")` | Map and territory progress recalculated as writes land |
-| **Suppression Flag** | `bulk_reset:<mapID>` in the app store | One recalculation per bulk operation instead of one per address |
-| **Post-Query Pruning** | List request hooks | Results trimmed to the caller's server-derived scope |
-| **Custom Hooks** | Business logic | Reusable logic |
-| **Provider Pattern** | Context providers | Global state |
-| **Lazy Loading** | Route splitting | Performance |
-| **Policy Pattern** | Authorization | Security rules |
+- The queue is flushed when the device is online. Each queued change is one request to `/address/update` or `/address/add`, which saves the address and its household options together.
+- Failed sends retry with exponential backoff (15 seconds up to 5 minutes, with jitter). A change that fails 3 times is dropped. A `401` stops the flush and keeps the queue.
+- A change that was mid-send when the app closed is retried on the next start.
+- Addresses are cached for up to 7 days, so a map reopens offline.
 
-## Security Architecture
+### App Updates
 
-### Authentication Methods
+The service worker (`vite-plugin-pwa`, `generateSW`) takes over open pages as soon
+as a new build is deployed. The new build then loads at a natural break
+(`src/utils/appUpdate.ts`):
 
-1. **Email/Password** - Standard authentication with bcrypt hashing
-2. **OAuth2 (Google)** - Social login, completed through a full-page redirect to `/auth/callback`
-3. **One-Time Password (OTP)** - A 4-digit code, valid for 180 seconds
-4. **Multi-Factor Authentication (MFA)** - PocketBase's email-OTP second factor; there is no TOTP and there are no backup codes
+- when the user taps **Reload** on the update toast;
+- when the user returns after 30 minutes or more away;
+- on the next screen change, such as opening another address or switching map view.
 
-OTP and MFA are enabled in the collection snapshot, but the `PB_OTP_ENABLED` and
-`PB_MFA_ENABLED` migration variables default to false and are compared against the
-literal string `true`, so `TRUE` and `1` do not switch them on.
+Automatic reloads wait while the device is offline, a dialog is open, or a text field
+has focus. An optional `minVersion` in `package.json` is published in `version.json`;
+a client older than it drops its cached app and reloads at once.
 
-### Authorization Model
+### Feature Flags in the Browser
 
-There are **three congregation roles plus one link-based access path**:
+LaunchDarkly must not delay the first paint. `src/lib/launchdarkly.ts` waits a short
+time for flags, then renders with all flags off. A signed-in account is a `user`
+context keyed by its id, with its roles, congregation and group names. Signed-out
+visitors, share-link visitors included, share one `anonymous` key.
 
-| Access | Permissions | Use Case |
-|------|-------------|----------|
-| **read_only** | View territories, maps, the address grid, directions and messages | Observers, auditors |
-| **conductor** | Everything read-only, plus quick links, assignment links, and creating or updating addresses; may reset and delete territories | Field coordinators |
-| **administrator** | Full access, including maps, floors, territories, congregation settings, household options, user roles and reports | Territory servants, system administrators |
-| **Assignment link** | Read and update the addresses of exactly one map, until the link expires | Publishers, with no account and no login |
+## Authentication
 
-Publisher is not a role and has no `roles` row. A publisher is simply somebody
-holding a valid assignment link, presented as a `link-id` header whose value is an
-`assignments` record id. The frontend's internal access scale treats a link holder
-at conductor-equivalent level for the address grid only; it is a UI gating scale,
-not the schema.
+| Method | How it works |
+|--------|-------------|
+| Email and password | PocketBase password auth on the `users` collection |
+| Email OTP | A 4-digit code, valid for 180 seconds. Only when `PB_OTP_ENABLED` is `true` on first setup |
+| MFA | A second factor by email OTP, skipped for OAuth2 sign-in. Only when `PB_MFA_ENABLED` is `true` on first setup. No authenticator apps, no backup codes |
+| Google OAuth2 | Full-page redirect to Google, back to `/auth/callback` |
+| Apple OAuth2 | Apple posts its reply to the backend's `/auth/apple/callback`, which redirects to `/auth/callback`. The button shows only when the backend offers Apple |
+| Share link | No account. The link token travels in the `link-id` header |
 
-Removing somebody's access means deleting their `roles` row — there is no
-"no access" or "delete access" role.
+Notes:
 
-### Access Control Patterns
+- OAuth2 uses the front end's own `startOAuth2Flow` / `completeOAuth2Flow` instead of the SDK's `authWithOAuth2`. The SDK waits for the code on a realtime connection, and iOS drops that connection when a Home Screen app is suspended behind the provider's sign-in page.
+- An OAuth2 email matches an existing account regardless of letter case.
+- A sign-in lasts 30 days.
+- A disabled account cannot sign in (`users` auth rule `disabled = false`). Disabling an account also cancels its existing tokens.
 
-**Pattern 1: Authenticated User with Role**
-```
-User must be logged in
-+ User has role in roles collection
-+ Role is for specific congregation
-```
+## Access Control
 
-**Pattern 2: Link-Based Access**
-```
-Assignment ID passed in the link-id header
-+ Assignment exists and not expired
-+ Assignment belongs to requested map
-```
+### Roles
 
-**Pattern 3: Congregation Isolation**
-```
-Every entity has congregation foreign key
-+ Access rules filter by congregation
-+ Prevents cross-congregation data access
-```
+An account's role in a congregation is a row in `roles`.
 
-**Pattern 4: Link Precedence — a link-id beats a role**
-```
-Superuser            -> allow
-Non-empty link-id    -> the link check alone decides
-                        (a failed link is refused even when the same request
-                         also carries a valid administrator token)
-Otherwise            -> the role check decides
-```
+| Who | What they can do |
+|-----|-----------------|
+| **administrator** | Everything: maps, floors, codes, territories, congregation settings, household options, roles, groups, reports, account search |
+| **conductor** | All read access, plus share links and quick links, changing who a link is given to, and resetting or deleting territories |
+| **read_only** | Read the congregation's territories, maps, addresses and messages; make quick links |
+| **publisher** | No congregation data. Sees only the links given to the account, under **My Maps** |
+| **Share-link holder** | Read and update the addresses of one map until the link expires. No account needed |
 
-A link is a bearer credential handed to publishers. Falling back to the caller's
-own role when the link is expired or points at the wrong map would silently widen
-a link-scoped session's reach, so the link path never falls back. A link is scoped
-to exactly one map, and a list or subscribe request naming more than one map id is
-refused outright.
+Administrator, conductor and read_only are the **staff** roles. A publisher has a
+role row but is never treated as staff. Any staff role, or a valid link for the map,
+may update and add addresses.
 
-Two spellings of the header exist and both are honoured: Go reads `link-id`, while
-PocketBase collection rules see `@request.headers.link_id`.
+The front end shows the publisher role, the member picker, **My Maps** and the
+**People** screen only when the per-congregation `enable-publisher-role` flag is on.
+The backend does not check this flag.
 
-**Pattern 5: Filter Scoping — defence in depth on list and subscribe**
-```
-The client's filter must name only ids the caller may see
-+ The returned rows are independently pruned to the caller's server-derived scope
-+ A realtime filter must be provably unable to match anything outside that scope
-```
+### How Checks Work
 
-Authorizing ids extracted from the client's own filter is not sufficient on its
-own: a filter such as `map="myMap" || id!=""` names one authorized id, passes that
-check, and then returns every row in the table. So results are pruned *after* the
-query has run, and realtime filters are additionally evaluated against the
-collection restricted to out-of-scope maps — if anything comes back, the
-subscription is dropped. That check **fails closed**: an empty filter, an empty
-allow-list, a parse error and a resolver error all count as an escape.
+1. **API rules stay basic.** A rule only says "signed in" or "has a `link-id`". The real scope lives in Go hooks, so list, view, realtime and `?expand=` all apply the same checks.
+2. **Lists are pruned after the query.** The ids named in the client's filter must all be allowed, and the returned rows are then trimmed to the caller's scope. A filter such as `map="mine" || id!=""` names one allowed id but would match every row, so the pruning is what stops it.
+3. **A link beats a role.** When a request carries a `link-id`, only the link check decides. An expired link or one for another map is refused even if the same request also carries a valid administrator token. A link covers one map, so a list naming two maps is refused.
+4. **The last administrator stays.** A role change or removal that would leave a congregation without an enabled administrator is refused.
+5. **The server names the actor.** Clients cannot set `created_by` or `updated_by`. The server uses the signed-in account's name, or the link's `publisher` name.
+6. **Records stay in their congregation.** Moving a map, territory, role, message or group to another congregation is refused.
 
-Related hardenings worth knowing about: moving a map to a territory in another
-congregation is refused with a single generic `400 Invalid destination territory`
-(so the response cannot be used to probe foreign territory ids), and minting a
-territory quick link requires a role in that congregation.
+The link token is the `assignments` record id. Go code reads the header as `link-id`;
+PocketBase rule expressions see it as `@request.headers.link_id`.
 
-Clients cannot supply `created_by` or `updated_by`. The server derives the actor:
-the signed-in user's name, or, for link access, the assignment's publisher name.
+### Publishers and "My Maps"
 
-## Real-Time Synchronization
+A link can be given to up to 20 accounts (`assignments.assignees`). Each account
+must belong to the congregation. The publisher's app calls
+`POST /assignments/mine` to list its open links, with progress and partners, and
+opens a link's map page in the app with that link's token.
 
-### SSE Architecture
+When an account is taken off a link, or loses its role in the congregation, the
+backend sends its open sessions a message on the `my-maps/*` realtime topic, so the
+list reloads. `my-maps` is a topic, not a collection.
 
-- **PocketBase Real-time API**: Server-Sent Events (SSE). There are no WebSockets anywhere
-- **Subscription Requests**: sent as `POST /api/realtime`, validated by an `OnRealtimeSubscribeRequest` hook
-- **Automatic Subscriptions**: Components subscribe to collections or to a single record id
-- **Live Updates**: Changes broadcast to all connected clients, then batched by the client (100 ms) so a map reset does not re-render the grid per address
-- **Conflict Resolution**: Timestamp-based resolution
-- **Visibility Detection**: Auto-refresh and resubscribe when the tab becomes active
-- **Reverse proxies**: SSE needs `proxy_buffering off;` in Nginx, or events queue up instead of streaming
+## Custom Routes
 
-**A subscription string is an SSE channel name, not configuration.** The server
-broadcasts each event under the exact string it stored, and the browser's
-`EventSource` listens under the string it sent. Rewriting either side publishes to
-a channel nobody is listening on and every event is discarded silently, with no
-error on either end. The authorization hook may therefore only **keep or drop** a
-subscription — never rewrite it.
+| Route | Caller | Purpose |
+|-------|--------|---------|
+| `GET /api/db-health` | Anyone | Database health check (`PRAGMA quick_check`) |
+| `/auth/apple/callback` | Apple | Redirects Apple's form post to the front end |
+| `/link/map` | Share link | The link's map, territory and settings |
+| `/map/addresses` | Staff or share link | All addresses and options of a map |
+| `/address/update`, `/address/add` | Staff or share link | Change or add an address |
+| `/assignments/mine` | Any account | The caller's open links, congregations and groups |
+| `/territory/link` | Staff | Quick link: makes a share link to the best next map |
+| `/assistant/ask` | Staff, when the assistant is on | Answer a question or prepare a change |
+| `/assistant/history`, `/assistant/feedback` | Staff | Past conversations; rate an answer |
+| `/territory/reset`, `/territory/delete` | Administrator or conductor | Reset or delete a territory |
+| `/assignment/assignees` | Administrator or conductor | Change which accounts an open link is given to |
+| `/map/add`, `/map/reset`, `/map/territory/update` | Administrator | Create, reset, or move a map |
+| `/map/codes`, `/map/code/add`, `/map/code/delete`, `/map/code/rename`, `/map/codes/update` | Administrator | Read, add, delete, rename and reorder address codes |
+| `/map/floor/add`, `/map/floor/remove` | Administrator | Add or remove a floor (never the last one) |
+| `/maps/sequence` | Administrator | Reorder the maps in a territory |
+| `/options/update` | Administrator | Create, update and delete household options |
+| `/user/search` | Administrator | Find accounts to add to the congregation, with emails masked |
+| `/report/generate` | Administrator | Build the report now and email it to the caller |
 
-Only three collections are validated: `messages`, `addresses` and
-`address_options`. Everything else, including `maps`, passes through verbatim.
-That asymmetry explains a real past failure: while the hook still rewrote strings,
-map-level realtime kept working and address-level realtime was silently dead.
+**Quick link.** `/territory/link` skips finished maps (progress at or above the
+congregation's `completion_threshold`, 90 by default) unless every map is
+finished. It ranks the rest by fewest
+active links, then distance from the caller, then work left, then lowest progress,
+then map order. It returns a new link that expires after the congregation's
+`expiry_hours`.
 
-Whether a write reaches subscribers is a deliberate choice of write path. Ordinary
-saves and deletes fire hooks and realtime events; raw SQL suppresses them, which
-is why territory cascade deletes and sequence repairs do not spam publishers who
-are working a map.
+## Realtime
 
-Realtime subscriptions do not inherit the publisher header, so the frontend passes
-`link-id` explicitly in the subscription's `headers` option.
+PocketBase pushes changes over Server-Sent Events (SSE). There are no WebSockets.
 
-### Subscription Pattern
+- **Subscribe checks.** `messages`, `addresses` and `address_options` are checked when a client subscribes. The filter must name a map the caller may see, and must not be able to match anything outside that scope. Anything in doubt is dropped.
+- **Per-event checks.** Every scoped collection also has an `OnRecordEnrich` hook. So a connection stops receiving a map's rows once its link expires or its role is removed.
+- **Channel names are never rewritten.** A subscription string is an SSE channel name. If the server rewrote it, events would go to a channel nobody listens on and vanish without an error. The hook may only keep or drop a subscription.
+- **Share links on realtime.** Subscriptions do not inherit the publisher header, so the front end passes `link-id` in the subscription's `headers` option.
+- **Client side.** `useRealtimeSubscription` (`src/hooks/useRealtime.ts`) retries with backoff and resubscribes when the tab regains focus. The address grid batches incoming events for 100 ms, so a map reset re-renders once.
+
+A write's path decides whether realtime fires. Normal saves and deletes fire it. The
+raw SQL delete in a territory delete deliberately does not, so publishers on those
+maps are not flooded with events.
 
 ```typescript
-// Components subscribe to data changes
 useRealtimeSubscription(
   "addresses",
   handleSubscription,
   {
     filter: `map="${mapId}"`,
     fields: PB_FIELDS.ADDRESSES_SUBSCRIPTION,
-    // publisher access must pass the link header explicitly
     ...(assignmentId && { headers: { "link-id": assignmentId } })
   },
   [mapId, assignmentId],
@@ -463,183 +322,137 @@ useRealtimeSubscription(
 );
 ```
 
+## Progress Tracking
+
+Progress is not a cron job. When an address's `status` or `not_home_tries` changes,
+an `OnRecordAfterUpdateSuccess("addresses")` hook recounts that map in the
+background, then sums the territory from its maps' `aggregates`. A recount that
+changes nothing skips the write.
+
+A map or territory reset sets `bulk_reset:<mapID>` in the app store before its
+transaction. The per-address hook skips while it is set, and the reset recounts once
+at the end. So a 300-unit reset costs one recount, not 300.
+
+Territories are also tracked in **rounds** for the S-13 record. A round starts when a
+territory is created or reset. It completes when progress reaches the congregation's
+`completion_threshold`, every counted map has been reset in the round, and some work
+was done. Each start, map reset, completion and deletion is written to
+`territories_log`.
+
 ## Background Jobs
 
-### Scheduled Tasks
+Nine cron jobs run inside the backend. **All times are UTC.**
 
-Eight cron jobs run in the backend process. **All schedules are UTC.**
+| Job | Cron (UTC) | Flag | What it does |
+|-----|-----------|------|-------------|
+| `cleanUpAssignments` | `1,6,11,…,56 * * * *` | `enable-assignments-cleanup` | Deletes expired share links and logs each one |
+| `processMessages` | `8,38 * * * *` | `enable-message-processing` | Emails a digest of unread messages |
+| `processInstructions` | `18,48 * * * *` | `enable-instruction-processing` | Emails a digest of pinned instructions |
+| `processNotes` | `28 * * * *` | `enable-note-processing` | Emails a digest of changed address notes |
+| `generateMonthlyReport` | `0 18 1 * *` | `enable-monthly-report` | Emails last month's Excel report to administrators |
+| `processUnprovisionedUsers` | `0 18 * * *` | `enable-unprovisioned-user-processing` | Warns, then disables, accounts with no role |
+| `processInactiveUsers` | `30 18 * * *` | `enable-inactive-user-processing` | Warns, then disables, inactive accounts |
+| `processNewAddresses` | `0 19 * * *` | `enable-new-addresses-notification` | Emails the addresses added in the app in the last 24 hours |
+| `cleanUpAssistantQuestions` | `30 19 * * *` | `enable-assistant-cleanup` | Deletes assistant conversations older than 90 days |
 
-| Job | Cron (UTC) | Cadence | Flag | Description |
-|-----|-----------|---------|------|-------------|
-| `cleanUpAssignments` | `1,6,11,...,56 * * * *` | Every 5 min | `enable-assignments-cleanup` | Remove expired map assignments and log each expiry |
-| `processMessages` | `8,38 * * * *` | Every 30 min | `enable-message-processing` | Email a publisher-feedback digest per congregation |
-| `processInstructions` | `18,48 * * * *` | Every 30 min | `enable-instruction-processing` | Email pinned administrator instructions per map |
-| `processNotes` | `28 * * * *` | Hourly | `enable-note-processing` | Email a digest of updated property notes |
-| `generateMonthlyReport` | `0 18 1 * *` | Monthly, 1st | `enable-monthly-report` | Generate and email the Excel activity report |
-| `processUnprovisionedUsers` | `0 18 * * *` | Daily | `enable-unprovisioned-user-processing` | Warn, then disable, then delete accounts with no role |
-| `processInactiveUsers` | `30 18 * * *` | Daily | `enable-inactive-user-processing` | Warn, then disable inactive accounts |
-| `processNewAddresses` | `0 19 * * *` | Daily | `enable-new-addresses-notification` | Digest email for addresses added from the app |
+The daily jobs run between 18:00 and 19:30 UTC, which is 02:00 to 03:30 in
+Singapore, outside morning field service.
 
-The daily and monthly jobs are deliberately staggered across 18:00-19:00 UTC,
-which is 02:00-03:00 in Singapore — clear of the 08:00-12:00 local field service
-peak, so nobody's email digest lands mid-ministry.
+Besides the jobs, hooks send two kinds of email right away: a notice when someone is
+given a role, and a notice when a link is given to an account that turned link emails
+on (`users.assignment_emails`).
 
-**There is no aggregate cron.** Map and territory progress used to be recalculated
-by a batched job; that job was deleted. Progress is now recalculated as writes
-land, by an `OnRecordAfterUpdateSuccess("addresses")` hook that fires only when
-the status or the not-home try count actually changed. Bulk operations — a map or
-territory reset — set a `bulk_reset:<mapID>` flag in the application store before
-their transaction and clear it afterwards, so a 300-unit reset triggers one
-recalculation instead of 300.
+### Flag Defaults
 
-### Feature Flag Control
+Backend flags are evaluated against one `environment` context, except the assistant
+flag, which is evaluated per congregation.
 
-Background jobs are gated by LaunchDarkly feature flags:
-- Enable/disable jobs without deployment
-- Gradual rollout capabilities
-- Emergency off switch
+| Flag | Without LaunchDarkly |
+|------|---------------------|
+| The 9 job flags | **On**, so a self-hosted server runs every job |
+| `enable-report-ai-summary` | **Off** |
+| `enable-admin-assistant` | **Off**, unless `ASSISTANT_ENABLED=true` |
 
-Flags are environment-scoped, not per-congregation. Their defaults are
-deliberately asymmetric when LaunchDarkly is not configured at all:
+## AI Features
 
-| Flag group | Default without LaunchDarkly |
-|------------|------------------------------|
-| The 8 job flags | **Enabled** — a self-hoster with no LaunchDarkly account still gets every scheduled job |
-| `enable-report-ai-summary` | **Disabled** — AI summaries stay off even when `OPENAI_API_KEY` is set |
+Both features need `OPENAI_API_KEY`. Without it, or with the flag off, the app works
+the same, minus the AI parts.
 
-### AI/LLM Integration
+### Email Summaries
 
-Ministry Mapper can use an OpenAI model to summarise text. This is an **optional**
-feature that needs both `OPENAI_API_KEY` and the `enable-report-ai-summary`
-LaunchDarkly flag.
+With `enable-report-ai-summary` on, report and digest emails open with a short
+written summary.
 
-**Model**: `gpt-5.4-mini` via the `openai-go` SDK  
-**Request**: Chat Completions, JSON mode, temperature 0.3, 90-second timeout
+| Email | Summary fields |
+|-------|---------------|
+| Monthly and on-demand reports | `coverage`, `needs_attention` |
+| Message digest | `overview`, `todo` |
+| Notes and instruction digests | `overview` |
 
-**Use Cases:**
+- Model `gpt-5.6-terra` through Chat Completions, with a strict JSON schema and a 90-second timeout. All figures are counted in code first; the model only writes.
+- The monthly report covers the previous calendar month. The on-demand report covers the last 30 days and goes only to the administrator who asked.
+- If the call fails or the reply will not parse, the email goes out without the summary.
+- **Privacy:** with summaries on, the text of messages and address notes is sent to OpenAI.
 
-| Context | Job | Output |
-|---------|-----|--------|
-| Monthly and on-demand activity reports | `generateMonthlyReport`, `POST /report/generate` | `covered_activity`, `territory_analysis`, `conclusion` |
-| Publisher message digests | `processMessages` | `overview` and `key_themes` |
-| Property notes digests | `processNotes` | `overview` |
-| Pinned instruction digests | `processInstructions` | `overview` |
+### Mapper Assistant
 
-The scheduled report covers the previous full calendar month; the on-demand report
-covers a rolling 30 days.
+A chat panel in the staff shell (`enable-admin-assistant`, per congregation). Staff
+ask questions about their congregation, or ask it to prepare changes.
 
-**Privacy note**: when the feature is on, the text of publisher messages and
-property notes is sent to OpenAI for summarisation.
-
-**Graceful Degradation**: if the key is missing, the flag is off, the API errors,
-or the response will not parse, the summary is simply marked unavailable and the
-email omits that section. No errors are raised.
+- **Reads.** The model (`gpt-6.1-terra`, Responses API, streamed) only picks from a fixed set of query functions and their filters. Each function runs parameterised SQL. The congregation always comes from the caller's scope, never from the model.
+- **Role limits.** A function above the caller's role is never offered to the model, and a call to one is refused.
+- **Names hidden.** People's names reach the model only as tokens such as "Person QXWB". The backend puts the real names back before the answer is shown.
+- **Changes.** The assistant never writes on its own. It returns a card, for example new maps, a quick link, a role change, an address status change or a group edit. When the admin confirms, the front end runs it with the admin's own session through the same calls the screens use (`src/utils/assistantActions.ts`), so every backend check applies again. Most cards offer **Undo**.
+- **Files and photos.** The assistant accepts `.csv`, `.tsv`, `.txt` and `.json` files up to 300 KB, and photos. A photo goes to a separate reader call with no functions; the main model sees only the reader's text, with known names masked.
+- **History.** Questions and answers (with names as tokens) are kept in `assistant_conversations` and `assistant_questions` for 90 days. Name-to-account pairings an admin confirmed are kept in `assistant_name_links`.
+- **Rate limits.** 10 questions per minute per client, where rate limiting is on.
 
 ## Performance
 
-### Frontend Optimizations
+- **Field projections everywhere.** Every list and subscribe call names its fields.
+- **Hook-driven progress.** Recounts touch one map and sum the territory from map JSON. Bulk resets recount once.
+- **Cached settings.** Quick-link settings are cached per congregation and cleared by a congregation update hook.
+- **Code splitting.** Lazy routes and explicit Rolldown chunk groups, so React sits in its own long-lived chunk.
+- **React Compiler.** Automatic memoisation; no hand-written `useMemo` or `useCallback`.
+- **Virtualised lists** for long map and address lists.
+- **SQLite tuning.** WAL mode, and transactions take the write lock at `BEGIN` (`_txlock=immediate`), so a write never fails because Litestream wrote first.
 
-- **Code Splitting**: Lazy-loaded routes, plus explicit vendor chunk groups so React never rides along with a large UI chunk
-- **Bundle Optimization**: Tree shaking, minification, hidden source maps
-- **React 19 Compiler**: Automatic memoization; floor rows are kept referentially stable so a realtime update re-renders one floor, not the whole grid
-- **PWA Caching**: Service worker for static assets, with translation chunks cached on demand rather than precached
-- **Virtualized Lists**: react-window for large map lists
-- **Cheap Compositing**: No always-on GPU layer promotion and no backdrop blur, both of which cost battery and scroll smoothness on phones
-- **Payload Discipline**: Every list and subscription requests an explicit field projection
+## Deployment
 
-### Backend Optimizations
+The hosted service runs on **Coolify**, with a `staging` and a `production`
+environment. Cloudflare sits in front.
 
-- **Database Indexes**: 29 indexes across the application collections, composite and ordered to match the actual query shapes. Six prefix-redundant indexes were dropped once a wider index already answered the query — verified against a copy of production carrying 1,160,985 addresses — which reclaimed roughly 27 MB and removed six index writes per address insert
-- **Hook-Driven Aggregates**: Map progress is recalculated in a tracked background routine when an address status or retry count changes, and territory progress is summed from the maps' `aggregates` JSON rather than by scanning addresses
-- **Bulk Suppression**: Resets recalculate once per map instead of once per address
-- **Caching**: A congregation expiry cache in front of the quick-link path (invalidated by a congregation update hook, so admin-UI edits count too), PocketBase's cached collection lookups in hot loops, the report template parsed once, and package-level compiled regexes
-- **Transaction Batching**: Reduce database round-trips; sequence renumbering is atomic
+**Backend**
 
-## Deployment Architecture
+- Coolify builds the `Dockerfile`: branch `staging` for staging, `master` for production.
+- The container serves port 8080. Its health check is `GET /api/db-health`.
+- `/app/pb_data` holds the whole state and must be a persistent volume.
+- Migrations run on every start (`serve`). They must be safe while the old container is still running, because the two overlap for about a minute.
+- Litestream continuously copies `data.db` to Cloudflare R2. When `LITESTREAM_REPLICA_URL` is set and `data.db` is missing, the container restores it before PocketBase starts.
 
-### Docker Containerization
+**Front end**
 
-**Backend:**
-- Multi-stage Docker build with a persisted Go build cache
-- `alpine:3.24` runtime base for a small footprint (~73.6 MB), built for `amd64`
-- The image carries `tzdata` for congregation time zones and `curl` for the platform health check
-- `pb_data/` is the entire application state and must be a persistent volume at `/app/pb_data`
-- The health probe is `GET /api/db-health`, configured on the platform side
+- A release on `master` runs semantic-release, then calls a Coolify webhook. Railpack builds `build/` and nginx serves it.
+- Earlier builds' hashed `/assets/` files stay available for 30 days, so a phone on an older build can still load its lazy chunks.
+- `index.html` and `sw.js` are never cached.
 
-**Frontend:**
-- Static build served by CDN
-- Edge caching for fast delivery
-- Progressive Web App capabilities, with three independent update paths
+**Self-hosting.** Any Docker host works. See the [Self-Hosting Guide](self-hosting.md).
 
-### Infrastructure Options
+## Monitoring
 
-1. **Hosted Service** (Recommended)
-   - ministry-mapper.com
-   - Both stacks are deployed on **Coolify**, with Cloudflare in front
-   - The frontend release workflow finishes by calling a Coolify deploy webhook
-   - Managed infrastructure and automatic updates
+- **Front end Sentry.** No performance tracing. Restrictive `dataCollection` (no user info, no request bodies, identifying headers denied). Hidden source maps are uploaded at build time.
+- **Backend Sentry.** Errors and job panics, with traces sampled in production. PocketBase log rows are forwarded to Sentry with URLs scrubbed and IP addresses left out.
+- **Audit logs.** `addresses_log`, `assignments_log`, `roles_log` and `territories_log`, all superuser-only.
 
-2. **Self-Hosted**
-   - Any Docker host: Coolify, Railway, Render, DigitalOcean and similar
-   - Requires technical expertise
-   - Full control
+## Limits
 
-## Monitoring & Observability
-
-### Error Tracking
-
-- **Sentry Integration**: Both frontend and backend
-- **Error Categorization**: By severity and type
-- **Source Maps**: Uploaded at build time for debugging minified code
-- **Release Tracking**: Version-specific errors, keyed to the deployed commit
-
-### Logging
-
-- **Backend**: Structured logs in PocketBase's `logs.db`, mirrored into Sentry
-- **Frontend**: Console logging in development
-- **Production**: Errors sent to Sentry
-- **Audit Trail**: Address status changes, assignment grants and expiries, and role changes are written to three superuser-only log collections
-
-## Scalability Considerations
-
-### Current Limitations
-
-- SQLite single-writer limitation
-- Designed for small to medium congregations (< 1000 concurrent users)
-- Vertical scaling only: a bigger server, not more of them
-
-### Scaling Approach
-
-PocketBase runs on SQLite and only SQLite. There are no read replicas and no
-PostgreSQL migration path, so the honest scaling story is:
-
-- **Scale up, not out** - more CPU, more RAM and faster disk on the single instance
-- **Keep writes cheap** - the index work above exists to keep the single writer fast
-- **Push reads to the edge** - CDN caching for the static frontend and its assets
-- **Trim payloads** - explicit field projections and one-request page loads
-- **Back up deliberately** - `pb_data/` is the whole state; PocketBase's built-in backups are the mechanism
-
-## Technology Decisions
-
-### Why These Technologies?
-
-**React 19**: Latest features, automatic optimization via the React Compiler, smaller bundle
-
-**TypeScript**: Type safety, better IDE support, fewer runtime errors
-
-**Vite**: Fast dev server, instant HMR, optimized Rolldown builds
-
-**PocketBase**: Self-hosted, no vendor lock-in, easy to maintain
-
-**wouter**: A minimal hook-based router, far smaller than a full routing framework
-
-**Tailwind CSS + shadcn/ui on Base UI**: Components live in the repository and can be edited directly, with accessible Base UI behaviour underneath
-
-**Leaflet**: Free maps, no API limits, lightweight
-
-**SQLite**: Self-contained, no separate database server, perfect for self-hosting
+PocketBase runs only on SQLite. There are no read replicas, so the server scales up,
+not out: more CPU, memory and faster disk on one instance. SQLite allows one writer
+at a time, which is why bulk writes are batched and progress is recounted once per
+operation.
 
 ## Next Steps
 
+- [Data Models & Schema](data-models.md) - Collections and fields
 - [Backend Setup](backend-setup.md) - Configure the backend
 - [Frontend Setup](frontend-setup.md) - Deploy the frontend
