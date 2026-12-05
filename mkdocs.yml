@@ -1,7 +1,7 @@
 site_name: Ministry Mapper Documentation
 site_description: Complete guide for setting up and using Ministry Mapper, a digital territory management system
 site_author: Ministry Mapper Team
-site_url: https://docs.ministry-mapper.com
+site_url: https://doc.ministry-mapper.com
 
 theme:
   name: material

@@ -1,6 +1,6 @@
 # Ministry Mapper Documentation
 
-Source for [docs.ministry-mapper.com](https://docs.ministry-mapper.com), the guide to Ministry Mapper. Ministry Mapper replaces paper territory cards: a congregation keeps its territories, maps and addresses in one place, and publishers record each call from their phones.
+Source for [doc.ministry-mapper.com](https://doc.ministry-mapper.com), the guide to Ministry Mapper. Ministry Mapper replaces paper territory cards: a congregation keeps its territories, maps and addresses in one place, and publishers record each call from their phones.
 
 - Frontend: [ministry-mapper-v2](https://github.com/rimorin/ministry-mapper-v2) (React)
 - Backend: [ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be) (Go and PocketBase)
