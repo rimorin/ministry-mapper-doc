@@ -5,6 +5,7 @@ Pick the part that fits what you do. Each page covers one job, step by step.
 ## Start here
 
 - [Get started](../getting-started.md): create an account and get into your congregation.
+- [Key terms](terms.md): what territory, map, option and the other words mean.
 - [Sign in and your account](account.md): sign in, reset your password, and manage your account.
 - [Roles](roles.md): what each role can see and do.
 

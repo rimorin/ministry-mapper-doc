@@ -58,6 +58,7 @@ nav:
       - user-guide/index.md
       - Start here:
           - Get started: getting-started.md
+          - Key terms: user-guide/terms.md
           - Features: features.md
           - Sign in and your account: user-guide/account.md
           - Roles: user-guide/roles.md

@@ -2,9 +2,6 @@
 
 The Mapper Assistant answers questions about your territories in your own words, and can make changes for you. Open it from **Mapper Assistant** in the sidebar. On a computer it opens as a panel beside the map list; ⌘⇧U (Ctrl+Shift+U on Windows) opens or closes it.
 
-!!! note
-    The Mapper Assistant is turned on per congregation. If it is not in your sidebar, it is not on for yours.
-
 ![Mapper Assistant](../assets/screenshots/mapper_assistant.png)
 
 **Ask questions**, for example:

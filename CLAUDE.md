@@ -14,7 +14,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 
 **Accurate**
 - Check every claim against the app code; take UI labels from `src/i18n/locales/en/translation.json` in the front end and write them in bold exactly as on screen. Leave out what you cannot verify.
-- Describe production (`origin/master` of both app repos). Features behind the per-congregation `enable-publisher-role` and `enable-admin-assistant` flags get a note that they are switched on per congregation.
+- Describe production (`origin/master` of both app repos). Features behind the per-congregation `enable-publisher-role` flag get a note that they are switched on per congregation. The Mapper Assistant (`enable-admin-assistant`) is on for every congregation, so it gets no such note.
 
 **Simple**
 - Short sentences (about 20 words at most), everyday words, active voice, "you". Explain a term the first time, or don't use it. Technical names belong on the technical pages only.
@@ -39,6 +39,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - Inter for text and JetBrains Mono for code, self-hosted by the `privacy` plugin, so no page loads anything from another site.
 - Note boxes stay quiet: a thin coloured left edge on a grey background, no filled title bar.
 - The home page stays one quiet column: title, one line, two buttons, four links, a note. No screenshots on it.
+- Diagrams are SVGs in `docs/assets/diagrams/`, drawn in the same greys, with a light and a dark file shown through `#only-light` and `#only-dark`.
 - `extra.css` frames every screenshot; phone shots take `{ width="320" }`. No inline styles, and no raw HTML outside the home page.
 - Check any change to the look in light, dark and at phone width before pushing.
 

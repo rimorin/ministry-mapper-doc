@@ -79,7 +79,7 @@ The Mapper Assistant lets staff ask about their territories in their own words, 
 - **Names in your records are hidden from the AI.** It sees placeholders instead. Other names you type, or that appear in notes or photos, may still be sent.
 - **Answers can be wrong.** Each answer shows the data it used, so you can check it.
 
-The assistant is switched on per congregation, and there is a daily question limit.
+There is a daily question limit.
 
 ### How do I find certain addresses on a map?
 

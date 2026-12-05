@@ -54,7 +54,7 @@ A publisher with an account signs in and finds every map given to them on **My M
 
 ## Mapper Assistant
 
-Ask about your territories in your own words, or ask for a change. Nothing changes until you confirm, most changes can be undone for 5 minutes, and names in your records are hidden from the AI. It is turned on per congregation. [Mapper Assistant](user-guide/mapper-assistant.md)
+Ask about your territories in your own words, or ask for a change. Nothing changes until you confirm, most changes can be undone for 5 minutes, and names in your records are hidden from the AI. [Mapper Assistant](user-guide/mapper-assistant.md)
 
 ![Mapper Assistant](assets/screenshots/mapper_assistant.png)
 

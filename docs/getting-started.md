@@ -20,6 +20,7 @@ More on accounts: [Sign in and your account](user-guide/account.md).
 - **Publishers**: [Work a map](user-guide/work-a-map.md), and [My Maps](user-guide/my-maps.md) if you have an account.
 - **Conductors**: [Give out maps](user-guide/give-out-maps.md).
 - **Administrators**: [Territories and maps](user-guide/territories-and-maps.md), then [People](user-guide/people.md).
+- **New to the words?** See [Key terms](user-guide/terms.md).
 - **Stuck?** See [Troubleshooting](user-guide/troubleshooting.md).
 
 ## Start a new congregation
