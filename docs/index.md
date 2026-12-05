@@ -1,43 +1,68 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="mm-hero" markdown>
+
 # Ministry Mapper
 
-Ministry Mapper is a free, open-source web app for door-to-door ministry. It replaces paper territory slips with maps on a phone. Everyone working a map sees each call recorded within seconds, so no one covers the same door twice.
+Territory maps for door-to-door ministry, on any phone. Everyone working a map sees each call within seconds, so no one covers the same door twice.
 
-It started in 2022 to help one congregation in Singapore. Today congregations in Singapore and Malaysia use it.
+[Get started](getting-started.md){ .md-button .md-button--primary } [User Guide](user-guide.md){ .md-button }
 
-## Who it is for
+</div>
 
-- **Publishers** open a map from a link, with no account, and record each call as they go. With a publisher account, their maps wait for them under **My Maps**.
-- **Conductors** give out maps, see who holds each one, and follow progress.
-- **Administrators** (territory servants) set up territories and maps, manage people and settings, and get reports by email.
+<div class="mm-shots" markdown>
 
-## What it does
+![Admin screen with a territory's maps](assets/screenshots/admin_dashboard.png){ width="560" }
+![A block of flats on a phone](assets/screenshots/multi_story_map.png){ width="170" }
 
-- Maps for blocks of flats and streets of houses, with statuses, not-home tries, household types and notes
-- Share links that end on time, and an optional **My Maps** for publisher accounts
-- Progress for every map and territory, updated live
-- Directions, map views, filters, and a **Next** button for the last few doors
-- Updates saved on the phone when the signal is weak, and sent later
-- A Mapper Assistant, where turned on, that answers questions and makes changes you confirm
-- 8 languages, light and dark themes, and five colour themes
+</div>
 
-See [Features](features.md) for the full tour.
+Ministry Mapper is free and open source. It started in 2022 to help one congregation in Singapore, and today congregations in Singapore and Malaysia use it.
 
-## Start here
+<div class="grid cards" markdown>
 
-- **[Getting Started](getting-started.md)**: sign up and find your way in.
-- **[User Guide](user-guide.md)**: how to do each task, by role.
-- **[Features](features.md)**: what Ministry Mapper can do.
-- **[FAQ](faq.md)**: short answers to common questions.
+-   :material-map-marker-check-outline: **Publishers**
 
-The easiest way to use it is the hosted service at **[ministry-mapper.com](https://ministry-mapper.com)**. Sign up, then ask your congregation's administrator to add you.
+    ---
 
-## Hosting your own copy
+    Open a map from a link, with no account, and record each call as you go. With an account, your maps wait under **My Maps**.
 
-Self-hosting takes technical skill and ongoing upkeep, so we suggest the hosted service. If you still want your own server, see the [Self-Hosting Guide](self-hosting.md) and the [Deployment Guide](deployment.md). Developers can start with the [Architecture Overview](architecture.md).
+    [:octicons-arrow-right-24: Work a map](user-guide.md#work-a-map)
 
-The code is on GitHub: [frontend](https://github.com/rimorin/ministry-mapper-v2) and [backend](https://github.com/rimorin/ministry-mapper-be).
+-   :material-account-group-outline: **Conductors**
+
+    ---
+
+    Give out maps, see who holds each one, and follow progress as it happens.
+
+    [:octicons-arrow-right-24: Give out maps](user-guide.md#conductors)
+
+-   :material-shield-account-outline: **Administrators**
+
+    ---
+
+    Set up territories and maps, manage people and settings, and ask the Mapper Assistant.
+
+    [:octicons-arrow-right-24: Run the congregation](user-guide.md#administrators)
+
+-   :material-server-outline: **Run your own**
+
+    ---
+
+    Host the backend and the app on your own servers. It takes technical skill and upkeep.
+
+    [:octicons-arrow-right-24: Self-hosting](self-hosting.md)
+
+</div>
 
 ## Before you start
 
-- **Privacy.** You will record home addresses, so follow your local data laws, such as GDPR. Notes are for the property only, never personal details. See the [Privacy Policy](privacy-policy.md).
-- **Internet.** Ministry Mapper works best online. Address updates made offline are sent when the connection returns; other tasks need a connection.
+- **Use the hosted service.** Sign up at **[ministry-mapper.com](https://ministry-mapper.com)**, then ask your congregation's administrator to add you.
+- **Privacy.** You record home addresses, so follow your local data laws. Notes describe the property, never the people. See the [Privacy Policy](privacy-policy.md).
+- **Internet.** Address updates made with no signal are sent when the connection returns. Other tasks need a connection.
+
+New here? Read [Features](features.md) for a short tour, or the [FAQ](faq.md) for quick answers.

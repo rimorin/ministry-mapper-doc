@@ -1,4 +1,4 @@
-site_name: Ministry Mapper Documentation
+site_name: Ministry Mapper
 site_description: Complete guide for setting up and using Ministry Mapper, a digital territory management system
 site_author: Ministry Mapper Team
 site_url: https://doc.ministry-mapper.com
@@ -9,19 +9,17 @@ theme:
   logo: assets/logo.svg
   favicon: assets/favicon.ico
   palette:
-    # Palette toggle for light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-    # Palette toggle for dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -38,26 +36,28 @@ theme:
 plugins:
   - search
 
+extra_css:
+  - stylesheets/extra.css
+
+not_in_nav: |
+  privacy-policy.md
+  terms-of-service.md
+
 nav:
   - Home: index.md
-  - Getting Started:
+  - Guide:
       - Quick Start: getting-started.md
-      - Features Overview: features.md
-  - User Guide:
-      - Using Ministry Mapper: user-guide.md
-  - Technical Documentation:
-      - Architecture Overview: architecture.md
-      - Data Models & Schema: data-models.md
-  - Deployment:
-      - Deployment Guide: deployment.md
+      - Features: features.md
+      - User Guide: user-guide.md
+      - FAQ: faq.md
+  - Self-Hosting:
+      - Deployment: deployment.md
       - Self-Hosting Guide: self-hosting.md
       - Backend Setup: backend-setup.md
       - Frontend Setup: frontend-setup.md
-  - Reference:
-      - FAQ: faq.md
-  - Legal:
-      - Privacy Policy: privacy-policy.md
-      - Terms of Service: terms-of-service.md
+  - Technical:
+      - Architecture: architecture.md
+      - Data Models: data-models.md
 
 markdown_extensions:
   - admonition
@@ -74,6 +74,9 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
 extra:
   social:
@@ -84,4 +87,4 @@ extra:
       link: https://github.com/rimorin/ministry-mapper-be
       name: Backend Repository
 
-copyright: Copyright &copy; 2026 Ministry Mapper Team
+copyright: 'Copyright &copy; 2026 Ministry Mapper Team · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-of-service/">Terms of Service</a>'
