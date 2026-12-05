@@ -1,4 +1,4 @@
-# Self-Hosting Guide
+# Self-hosting
 
 This guide takes you from nothing to a working copy of Ministry Mapper on your own server: backend, backups, frontend, and the checks that prove it works. Read the [Deployment Guide](deployment.md) first to see what each part needs. [Backend Setup](backend-setup.md) and [Frontend Setup](frontend-setup.md) hold the full reference for every setting.
 

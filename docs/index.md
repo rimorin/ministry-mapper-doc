@@ -11,13 +11,13 @@ hide:
 Territory maps for door-to-door ministry, on any phone.
 { .mm-lede }
 
-[Get started](getting-started.md){ .md-button .md-button--primary } [User Guide](user-guide.md){ .md-button }
+[Get started](getting-started.md){ .md-button .md-button--primary } [User Guide](user-guide/index.md){ .md-button }
 
 <div class="mm-paths" markdown>
 
-- [Work a map](user-guide.md#work-a-map) <span>Record each call from a share link or from My Maps.</span>
-- [Give out maps](user-guide.md#conductors) <span>Assign maps and follow progress.</span>
-- [Run the congregation](user-guide.md#administrators) <span>Set up territories, people and settings.</span>
+- [Work a map](user-guide/work-a-map.md) <span>Record each call from a share link or from My Maps.</span>
+- [Give out maps](user-guide/give-out-maps.md) <span>Assign maps and follow progress.</span>
+- [Run the congregation](user-guide/index.md#administrators) <span>Set up territories, people and settings.</span>
 - [Host it yourself](self-hosting.md) <span>Run your own server. For technical teams.</span>
 
 </div>

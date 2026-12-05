@@ -1,8 +1,8 @@
-# Deployment Guide
+# Deployment
 
 This page helps you choose how to run Ministry Mapper. It explains the parts, what each one needs, and which outside services are optional. For the steps, see:
 
-- [Self-Hosting Guide](self-hosting.md): run the whole thing yourself, end to end
+- [Self-hosting guide](self-hosting.md): run the whole thing yourself, end to end
 - [Backend Setup](backend-setup.md): every backend setting, job and flag
 - [Frontend Setup](frontend-setup.md): frontend variables, build and hosting options
 
@@ -10,7 +10,7 @@ This page helps you choose how to run Ministry Mapper. It explains the parts, wh
 
 ### Use the hosted service
 
-Most congregations should use [ministry-mapper.com](https://ministry-mapper.com). There is nothing to install or maintain. Create an account, then ask your congregation's administrator to give you access. See [Getting Started](getting-started.md).
+Most congregations should use [ministry-mapper.com](https://ministry-mapper.com). There is nothing to install or maintain. Create an account, then ask your congregation's administrator to give you access. See [Get started](getting-started.md).
 
 ### Host it yourself
 
@@ -47,7 +47,7 @@ Any static host works if it can:
 - Send `index.html` and `sw.js` with no caching, so phones pick up new builds.
 - Keep older hashed files in `/assets/` for a while after each deploy. A phone still on the last build loads its screens from those files.
 
-The [Self-Hosting Guide](self-hosting.md#4-frontend) has an nginx example that does all three.
+The [Self-hosting guide](self-hosting.md#4-frontend) has an nginx example that does all three.
 
 ## Outside services
 
@@ -72,4 +72,4 @@ ministry-mapper.com runs the backend as a Docker container on a VPS, with Litest
 
 ## Next steps
 
-Ready to run it yourself? Go to the [Self-Hosting Guide](self-hosting.md).
+Ready to run it yourself? Go to the [Self-hosting guide](self-hosting.md).

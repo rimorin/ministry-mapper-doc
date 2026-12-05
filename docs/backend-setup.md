@@ -1,9 +1,6 @@
-# Backend Setup
+# Backend setup
 
-This page is the reference for the backend ([ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be)): how to build and run it, every environment variable, sign-in providers, email, flags, AI features and scheduled jobs. For a full walk-through that also covers the reverse proxy, backups and the frontend, see the [Self-Hosting Guide](self-hosting.md).
-
-!!! info "Looking for user documentation?"
-    If you want to learn how to use Ministry Mapper, see [Getting Started](getting-started.md) or the [User Guide](user-guide.md).
+This page is the reference for the backend ([ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be)): how to build and run it, every environment variable, sign-in providers, email, flags, AI features and scheduled jobs. For a full walk-through that also covers the reverse proxy, backups and the frontend, see the [Self-hosting guide](self-hosting.md).
 
 ## Stack
 

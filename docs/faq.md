@@ -1,6 +1,6 @@
-# Frequently Asked Questions (FAQ)
+# FAQ
 
-## General Questions
+## General
 
 ### What is Ministry Mapper?
 
@@ -14,7 +14,7 @@ Ministry Mapper is a web app that helps congregations manage door-to-door territ
 2. If you signed up with a password, verify your email address.
 3. Ask your congregation's administrator for a role.
 
-**Alternative**: self-hosting (not recommended). See the [Self-Hosting Guide](self-hosting.md).
+**Alternative**: self-hosting (not recommended). See the [Self-hosting guide](self-hosting.md).
 
 ### How do I sign in?
 
@@ -127,7 +127,7 @@ Yes. On iPhone, open it in Safari, tap Share, then **Add to Home Screen**. On An
 
 The app checks for a new version on its own. When one is ready, an **Update Available** message appears with a **Reload** button. If you don't tap it, the new version loads the next time you move to another screen, or when you come back after 30 minutes or more. It never reloads while you are offline, typing, or have a dialog open, so you don't lose work.
 
-## Privacy and Legal
+## Privacy
 
 ### What privacy laws should I consider?
 
@@ -152,118 +152,20 @@ Ministry Mapper stores home addresses, which data protection laws may cover. The
 
 See the [Privacy Policy](privacy-policy.md) for the full list.
 
-## Technical Setup (Self-Hosting)
+## Self-hosting and development
 
-!!! warning "Self-Hosting Not Recommended"
-    These answers are for advanced users. **We strongly recommend the hosted service at [ministry-mapper.com](https://ministry-mapper.com) instead.** See the [Self-Hosting Guide](self-hosting.md) for the full instructions.
+These pages cover running your own server and working on the code:
 
-### What do I need to self-host?
+- [Self-hosting](self-hosting.md): set up the backend, backups and the frontend.
+- [Backend setup](backend-setup.md) and [Frontend setup](frontend-setup.md): every setting, flag and build step.
+- [Architecture](architecture.md): how the parts fit together.
 
-- Node.js 24.15 or later and npm, to build the frontend
-- Docker, to run the PocketBase backend
-- A domain name and HTTPS
-- A Geoapify API key for maps
-- Optional: MailerSend for email, Sentry for errors, LaunchDarkly for feature flags, Umami for analytics, OpenAI for the assistant and email summaries
+Publisher accounts and the Mapper Assistant stay off on a self-hosted server until you switch on their flags. See [Feature flags](frontend-setup.md#feature-flags).
 
-### Which environment variables do I need?
+## Report a bug or ask for a feature
 
-For the frontend, at least `VITE_POCKETBASE_URL` and `VITE_GEOAPIFY_API_KEY`. The full list is in the [Frontend Setup Guide](frontend-setup.md#environment-variables). For the backend, see the [Backend Setup Guide](backend-setup.md).
+Search [GitHub Issues](https://github.com/rimorin/ministry-mapper-v2/issues) first. If it isn't there, open an issue with what happened, the steps to repeat it, and your browser and device. Leave out any private data. Volunteers maintain Ministry Mapper, so new features depend on their time.
 
-### Why can't I see publisher accounts or the Mapper Assistant?
+## Still have questions?
 
-Both are switched on through LaunchDarkly flags (`enable-publisher-role` and `enable-admin-assistant`). Without LaunchDarkly, they stay off. The assistant also needs an OpenAI key on the backend. See [Feature Flags](frontend-setup.md#feature-flags).
-
-### How do I deploy the frontend?
-
-1. Set the environment variables, then run `npm run build`.
-2. Serve the `build/` folder from any static host over HTTPS, with every unknown path sent to `index.html`.
-3. Don't cache `index.html`, `sw.js` or `version.json`.
-
-See [Building and Deploying](frontend-setup.md#building-and-deploying).
-
-### How do I set up the backend?
-
-The backend lives in its own repository: [ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be). Follow the [Backend Setup Guide](backend-setup.md). Deploy it before the frontend.
-
-### How do I set up Sentry?
-
-Create a Sentry project, then set `VITE_SENTRY_DSN` and `VITE_SYSTEM_ENVIRONMENT`. To upload source maps, set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` for the build. These have no `VITE_` prefix and never reach the browser.
-
-## Development
-
-### How do I run the app locally?
-
-```bash
-git clone https://github.com/rimorin/ministry-mapper-v2.git
-cd ministry-mapper-v2
-npm install
-cp .env.example .env   # then set VITE_POCKETBASE_URL and VITE_GEOAPIFY_API_KEY
-npm start
-```
-
-The app runs at `http://localhost:3000`. You need a running backend; see the [Backend Setup Guide](backend-setup.md).
-
-### How do I run tests, lint and format?
-
-```bash
-npm test             # Vitest, all tests once
-npm run typecheck    # TypeScript
-npm run lint         # Oxlint
-npm run format       # Oxfmt check; npm run format:fix rewrites files
-```
-
-Tests sit next to the files they cover, as `.test.ts` or `.test.tsx`. A pre-commit hook formats and lints staged files, and any lint warning blocks the commit.
-
-### What's the tech stack?
-
-React 19 with the React Compiler, TypeScript 7, Vite 8, Tailwind CSS 4, shadcn/ui on Base UI, Wouter, Leaflet with Geoapify tiles, i18next, and the PocketBase JS SDK. Tests use Vitest; linting and formatting use Oxlint and Oxfmt. The backend is Go on PocketBase. See the [Architecture Overview](architecture.md) and the [Frontend Setup Guide](frontend-setup.md).
-
-### Can I translate the app into a new language?
-
-Yes. Add a folder under `src/i18n/locales/` with a `translation.json` that has exactly the same keys as English. Then register the language as described in [Languages](frontend-setup.md#languages), and open a pull request.
-
-### How do I upgrade a self-hosted copy?
-
-```bash
-git pull origin master
-npm ci
-npm run build
-```
-
-Then deploy the new `build/` folder. For the backend, follow its repository's instructions. Always back up `pb_data` first, and read `CHANGELOG.md` for breaking changes.
-
-## Troubleshooting
-
-### The app can't connect to the backend
-
-**Hosted service**: the service may be having problems. Try again later or contact support.
-
-**Self-hosted**: check that the backend is running, that `VITE_POCKETBASE_URL` was correct when you built, and that the backend's allowed origins include your frontend domain.
-
-### Changes don't show after I rebuild
-
-- Check that the whole `build/` folder was replaced.
-- Check that your host or CDN does not cache `index.html`, `sw.js` or `version.json`.
-- Clear the CDN cache if you use one.
-
-### The app is slow
-
-- Check your internet connection.
-- Try another browser.
-- For self-hosting: check that the backend responds quickly and is hosted near your users.
-
-## Contributing
-
-### How do I report a bug or ask for a feature?
-
-Search [GitHub Issues](https://github.com/rimorin/ministry-mapper-v2/issues) first. If it isn't there, open an issue with what happened, the steps to repeat it, what you expected, and your browser and device. Leave out any private data. Ministry Mapper is maintained by volunteers, so features depend on available time.
-
-### Can I contribute code?
-
-Yes. Fork the repository, make a branch, and follow the existing code style. Add tests for new behaviour, run `npm test`, `npm run lint` and `npm run format`, and open a pull request. Commit messages must follow Conventional Commits.
-
-## Still Have Questions?
-
-- Read [Getting Started](getting-started.md) and the [User Guide](user-guide.md).
-- Search [GitHub Issues](https://github.com/rimorin/ministry-mapper-v2/issues).
-- Ask your congregation's administrator.
+See [Troubleshooting](user-guide/troubleshooting.md), or ask your congregation's administrator.

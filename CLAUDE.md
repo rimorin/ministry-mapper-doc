@@ -6,6 +6,7 @@ User and technical docs for Ministry Mapper, live at **doc.ministry-mapper.com**
 
 - `mkdocs/bin/mkdocs build --strict` must pass (`mkdocs/` is a venv; `site/` is not committed).
 - Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the run and check the live page.
+- CI pins `mkdocs-material~=9.8`; keep the local venv on the same version. Material is in maintenance mode until 5 May 2027, and Zensical (same team, reads `mkdocs.yml`) is its successor. Plan that move before then; don't adopt new Material plugins in the meantime.
 
 ## Requirements
 
@@ -20,19 +21,23 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - Lead with the answer or the action. One idea per paragraph, three sentences at most.
 
 **Easy to follow**
-- One job per page, said in its first line. Link to another page instead of repeating it.
-- Headings are tasks ("Assign a map", not "Assignment management"), at most three levels deep.
-- Steps are numbered, one action each, in the order you tap. Say where the button is before what it does.
+- The user guide is one page per job in `docs/user-guide/`, grouped in the nav by role (Start here, Publishers, Conductors, Administrators, Help). `user-guide/index.md` must stay at `/user-guide/`: the app links there.
+- One job per page, said in its first line; never open a page with a note box. Link to another page instead of repeating it.
+- Headings are tasks ("Assign a map", not "Assignment management"), in sentence case, at most three levels deep. Never "Overview" or "Introduction".
+- Steps are numbered, one action each, in the order you tap, about seven at most. Say where the button is before what it does; start an optional step with "Optional:".
+- Troubleshooting gets one heading per problem, named the way the reader sees it ("I can't sign in", or the exact message).
 - One screenshot per task, placed right after the step it shows. No screenshot that only repeats the text.
 
 **Super clean**
 - Cut marketing, feature boasts, "Best practices", "Conclusion", "Key takeaways", changelogs (release notes live in the app), version counts and other numbers that go stale.
 - Tables only to compare things; at most one admonition (note, tip or warning) per section; no emoji.
-- No duplicated tables or lists across pages; no empty or one-line sections. Trim before you add: an update should leave a page the same length or shorter. Limits: user guide under 800 lines, every other page under 500.
+- No duplicated tables or lists across pages; no empty or one-line sections. Trim before you add: an update should leave a page the same length or shorter. Limits: a user guide page under 200 lines, every other page under 500.
 
 **Understated look**
 - Neutral black, white and greys. The brand red is for links and hover only: no coloured blocks, gradients, cards, badges or icons.
 - White space instead of boxes; thin borders only where they separate.
+- Inter for text and JetBrains Mono for code, self-hosted by the `privacy` plugin, so no page loads anything from another site.
+- Note boxes stay quiet: a thin coloured left edge on a grey background, no filled title bar.
 - The home page stays one quiet column: title, one line, two buttons, four links, a note. No screenshots on it.
 - `extra.css` frames every screenshot; phone shots take `{ width="320" }`. No inline styles, and no raw HTML outside the home page.
 - Check any change to the look in light, dark and at phone width before pushing.

@@ -1,5 +1,5 @@
 site_name: Ministry Mapper
-site_description: Complete guide for setting up and using Ministry Mapper, a digital territory management system
+site_description: How to use Ministry Mapper, territory maps for door-to-door ministry, and how to run your own server
 site_author: Ministry Mapper Team
 site_url: https://doc.ministry-mapper.com
 
@@ -8,6 +8,9 @@ theme:
   language: en
   logo: assets/logo.svg
   favicon: assets/favicon.ico
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -24,17 +27,23 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   features:
+    - navigation.instant
+    - navigation.instant.progress
     - navigation.tracking
     - navigation.tabs
     - navigation.sections
-    - navigation.expand
+    - navigation.indexes
+    - navigation.path
+    - navigation.footer
     - navigation.top
+    - toc.follow
     - search.suggest
     - search.highlight
     - content.code.copy
 
 plugins:
   - search
+  - privacy
 
 extra_css:
   - stylesheets/extra.css
@@ -45,19 +54,35 @@ not_in_nav: |
 
 nav:
   - Home: index.md
-  - Guide:
-      - Quick Start: getting-started.md
-      - Features: features.md
-      - User Guide: user-guide.md
-      - FAQ: faq.md
-  - Self-Hosting:
+  - User Guide:
+      - user-guide/index.md
+      - Start here:
+          - Get started: getting-started.md
+          - Features: features.md
+          - Sign in and your account: user-guide/account.md
+          - Roles: user-guide/roles.md
+      - Publishers:
+          - Work a map: user-guide/work-a-map.md
+          - My Maps: user-guide/my-maps.md
+      - Conductors:
+          - Give out maps: user-guide/give-out-maps.md
+      - Administrators:
+          - Territories and maps: user-guide/territories-and-maps.md
+          - People: user-guide/people.md
+          - Congregation settings: user-guide/congregation-settings.md
+          - Mapper Assistant: user-guide/mapper-assistant.md
+      - Help:
+          - Language, theme and updates: user-guide/settings.md
+          - Troubleshooting: user-guide/troubleshooting.md
+          - FAQ: faq.md
+  - Self-hosting:
       - Deployment: deployment.md
-      - Self-Hosting Guide: self-hosting.md
-      - Backend Setup: backend-setup.md
-      - Frontend Setup: frontend-setup.md
+      - Self-hosting guide: self-hosting.md
+      - Backend setup: backend-setup.md
+      - Frontend setup: frontend-setup.md
   - Technical:
       - Architecture: architecture.md
-      - Data Models: data-models.md
+      - Data models: data-models.md
 
 markdown_extensions:
   - admonition

@@ -1,6 +1,4 @@
-# Data Models & Schema
-
-## Overview
+# Data models
 
 Ministry Mapper stores everything in SQLite through PocketBase. Almost every record
 belongs to one congregation, and access checks start there.
@@ -19,7 +17,7 @@ under [Migrations](#migrations).
 | Analytics views (5) | `analytics_maps`, `analytics_territories`, `analytics_daily_status`, `analytics_not_home`, `analytics_user_audit` |
 | PocketBase system (5) | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
 
-## Entity Relationships
+## Entity relationships
 
 ```
 congregations
@@ -37,7 +35,7 @@ congregations
 Progress is not a separate collection. It lives in `maps.aggregates` (JSON) and in
 the `progress` number on `maps` and `territories`.
 
-## How Access Works
+## How access works
 
 API rules on the collections stay basic: "signed in", or "has a `link-id` header".
 Go hooks do the real scoping, so list, view, realtime and `?expand=` all apply the
@@ -64,7 +62,7 @@ against the caller's scope, and the returned rows are pruned again after the que
 When a request carries a `link-id`, only the link decides; it never falls back to the
 caller's role.
 
-## Core Collections
+## Core collections
 
 ### congregations
 
@@ -281,7 +279,7 @@ sets them from `PB_OTP_ENABLED` and `PB_MFA_ENABLED` (on only when exactly `true
 That happens on the first migration run only; after that, change them in the
 PocketBase dashboard.
 
-## Audit Logs
+## Audit logs
 
 All four are superuser-only and written by the server. User relations come with an
 `*_email` copy, because accounts are deleted automatically and a deleted account
@@ -297,7 +295,7 @@ job, since they have no `users` record.
 
 `addresses_log` rows from before `old_tries` and `new_tries` existed hold 0 in both.
 
-## Assistant Collections
+## Assistant collections
 
 Superuser-only; the assistant routes read and write them.
 
@@ -310,7 +308,7 @@ Superuser-only; the assistant routes read and write them.
 Deleting a conversation deletes its questions. `cleanUpAssistantQuestions` deletes
 conversations 90 days after their last question.
 
-## Analytics Views
+## Analytics views
 
 Five read-only SQL views, superuser-only. They hold no rows of their own and feed the
 monthly report.
@@ -323,7 +321,7 @@ monthly report.
 | `analytics_not_home` | Every not-home address, marked `maxed_out` or `retrying` against `max_tries` |
 | `analytics_user_audit` | Each account with `last_login`, days inactive, disabled and verified flags, role count and its congregations |
 
-## Business Rules
+## Business rules
 
 ### Progress
 
@@ -357,7 +355,7 @@ then recounts once.
 A map or territory reset sets `done` and `not_home` addresses back to `not_done`.
 `do_not_call` and `invalid` stay as they are.
 
-### Territory Rounds (S-13)
+### Territory rounds (S-13)
 
 A round starts when a territory is created or reset, or when a map is reset after the
 previous round completed. It completes once all of these hold:
@@ -392,12 +390,12 @@ The `fix-sequences` command repairs old collisions:
 It is a dry run unless you pass `--apply`. It writes with raw SQL, so it fires no
 realtime events and does not change `updated` or `updated_by`.
 
-### Floors and Codes
+### Floors and codes
 
 - Adding a floor copies the codes of the current top or bottom floor.
 - Removing the last floor, or deleting the last code, is refused.
 
-## Relationships and Cascades
+## Relationships and cascades
 
 | Relationship | On delete |
 |--------------|-----------|
@@ -479,7 +477,7 @@ PocketBase dashboard instead.
 New migrations are named `<unix-timestamp>_description.go` and must be safe to run
 while the previous container is still serving.
 
-## Next Steps
+## Next steps
 
 - [Architecture](architecture.md) - How the parts fit together
 - [Backend Setup](backend-setup.md) - Configure the backend

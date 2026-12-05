@@ -1,4 +1,4 @@
-# Architecture Overview
+# Architecture
 
 Ministry Mapper has two parts:
 
@@ -7,7 +7,7 @@ Ministry Mapper has two parts:
 
 This page describes production as of front end **v2.17.2** and backend PocketBase **v0.43.0**.
 
-## System Diagram
+## System diagram
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -38,7 +38,7 @@ Every custom route is a `POST` with a JSON body, except `GET /api/db-health`. Pl
 collection reads and writes use PocketBase's own REST API at
 `/api/collections/{collection}/records`.
 
-## Technology Stack
+## Technology stack
 
 ### Backend
 
@@ -57,7 +57,7 @@ collection reads and writes use PocketBase's own REST API at
 | AI | openai-go | 3.111.0 | Report summaries and the Mapper Assistant |
 | Container | Docker | `golang:1.27.4-alpine` → `alpine:3.24` | Includes the Litestream 0.5.18 binary for restores |
 
-### Front End
+### Front end
 
 | Layer | Technology | Version | Notes |
 |-------|-----------|---------|-------|
@@ -85,7 +85,7 @@ collection reads and writes use PocketBase's own REST API at
 | Tests | Vitest | 5.1.1 | jsdom |
 | Lint and format | Oxlint / Oxfmt | 1.96.0 / 0.81.0 | No ESLint or Prettier |
 
-## External Services
+## External services
 
 | Service | Used by | Purpose |
 |---------|---------|---------|
@@ -99,7 +99,7 @@ collection reads and writes use PocketBase's own REST API at
 | **Google, Apple** | Backend | OAuth2 sign-in, configured per environment in the PocketBase dashboard |
 | **Cloudflare** | Hosting | DNS and CDN; R2 stores the Litestream database backups |
 
-## Data Model
+## Data model
 
 ```
 Congregation
@@ -115,7 +115,7 @@ Congregation
 Almost every record belongs to one congregation, and access checks start there. See
 [Data Models & Schema](data-models.md) for each collection and its fields.
 
-## Front End
+## Front end
 
 ### Routes
 
@@ -131,7 +131,7 @@ Almost every record belongs to one congregation, and access checks start there. 
 
 Every page is lazy-loaded.
 
-### Code Layout
+### Code layout
 
 ```
 src/
@@ -152,7 +152,7 @@ src/
 └── i18n/            8 locales, loaded on demand
 ```
 
-### State and Data Flow
+### State and data flow
 
 There is no state library. State lives in page-level containers. Logic sits in hooks
 that receive setters. Contexts are small and purpose-built. Preferences go to
@@ -167,7 +167,7 @@ Two rules keep requests cheap and correct:
 - Server logic is called through `callFunction(path, {method, body})`, which posts to a custom route.
 - Every list or subscribe call names its `fields` and a `requestKey`. Reads and updates retry on transient errors through `withRetry`.
 
-### Offline Edits (SmartSync)
+### Offline edits (SmartSync)
 
 Address changes from the map page and the staff shell do not go straight to the
 server. They go into an IndexedDB queue first (`src/utils/smartsync.ts`, database
@@ -179,7 +179,7 @@ working.
 - A change that was mid-send when the app closed is retried on the next start.
 - Addresses are cached for up to 7 days, so a map reopens offline.
 
-### App Updates
+### App updates
 
 The service worker (`vite-plugin-pwa`, `generateSW`) takes over open pages as soon
 as a new build is deployed. The new build then loads at a natural break
@@ -193,7 +193,7 @@ Automatic reloads wait while the device is offline, a dialog is open, or a text 
 has focus. An optional `minVersion` in `package.json` is published in `version.json`;
 a client older than it drops its cached app and reloads at once.
 
-### Feature Flags in the Browser
+### Feature flags in the browser
 
 LaunchDarkly must not delay the first paint. `src/lib/launchdarkly.ts` waits a short
 time for flags, then renders with all flags off. A signed-in account is a `user`
@@ -218,7 +218,7 @@ Notes:
 - A sign-in lasts 30 days.
 - A disabled account cannot sign in (`users` auth rule `disabled = false`). Disabling an account also cancels its existing tokens.
 
-## Access Control
+## Access control
 
 ### Roles
 
@@ -240,7 +240,7 @@ The front end shows the publisher role, the member picker, **My Maps** and the
 **People** screen only when the per-congregation `enable-publisher-role` flag is on.
 The backend does not check this flag.
 
-### How Checks Work
+### How checks work
 
 1. **API rules stay basic.** A rule only says "signed in" or "has a `link-id`". The real scope lives in Go hooks, so list, view, realtime and `?expand=` all apply the same checks.
 2. **Lists are pruned after the query.** The ids named in the client's filter must all be allowed, and the returned rows are then trimmed to the caller's scope. A filter such as `map="mine" || id!=""` names one allowed id but would match every row, so the pruning is what stops it.
@@ -263,7 +263,7 @@ When an account is taken off a link, or loses its role in the congregation, the
 backend sends its open sessions a message on the `my-maps/*` realtime topic, so the
 list reloads. `my-maps` is a topic, not a collection.
 
-## Custom Routes
+## Custom routes
 
 | Route | Caller | Purpose |
 |-------|--------|---------|
@@ -322,7 +322,7 @@ useRealtimeSubscription(
 );
 ```
 
-## Progress Tracking
+## Progress tracking
 
 Progress is not a cron job. When an address's `status` or `not_home_tries` changes,
 an `OnRecordAfterUpdateSuccess("addresses")` hook recounts that map in the
@@ -339,7 +339,7 @@ territory is created or reset. It completes when progress reaches the congregati
 was done. Each start, map reset, completion and deletion is written to
 `territories_log`.
 
-## Background Jobs
+## Background jobs
 
 Nine cron jobs run inside the backend. **All times are UTC.**
 
@@ -362,7 +362,7 @@ Besides the jobs, hooks send two kinds of email right away: a notice when someon
 given a role, and a notice when a link is given to an account that turned link emails
 on (`users.assignment_emails`).
 
-### Flag Defaults
+### Flag defaults
 
 Backend flags are evaluated against one `environment` context, except the assistant
 flag, which is evaluated per congregation.
@@ -378,7 +378,7 @@ flag, which is evaluated per congregation.
 Both features need `OPENAI_API_KEY`. Without it, or with the flag off, the app works
 the same, minus the AI parts.
 
-### Email Summaries
+### Email summaries
 
 With `enable-report-ai-summary` on, report and digest emails open with a short
 written summary.
@@ -436,7 +436,7 @@ environment. Cloudflare sits in front.
 - Earlier builds' hashed `/assets/` files stay available for 30 days, so a phone on an older build can still load its lazy chunks.
 - `index.html` and `sw.js` are never cached.
 
-**Self-hosting.** Any Docker host works. See the [Self-Hosting Guide](self-hosting.md).
+**Self-hosting.** Any Docker host works. See the [Self-hosting guide](self-hosting.md).
 
 ## Monitoring
 
@@ -451,7 +451,7 @@ not out: more CPU, memory and faster disk on one instance. SQLite allows one wri
 at a time, which is why bulk writes are batched and progress is recounted once per
 operation.
 
-## Next Steps
+## Next steps
 
 - [Data Models & Schema](data-models.md) - Collections and fields
 - [Backend Setup](backend-setup.md) - Configure the backend

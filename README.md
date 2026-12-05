@@ -11,8 +11,8 @@ The pages describe production, frontend v2.17.2 (December 2026). The screenshots
 
 | Section | Pages |
 |---------|-------|
-| Getting started | [Quick Start](docs/getting-started.md), [Features](docs/features.md) |
-| Using the app | [User Guide](docs/user-guide.md), [FAQ](docs/faq.md) |
+| Getting started | [Get started](docs/getting-started.md), [Features](docs/features.md) |
+| Using the app | [User Guide](docs/user-guide/index.md), [FAQ](docs/faq.md) |
 | Technical | [Architecture](docs/architecture.md), [Data Models](docs/data-models.md) |
 | Running your own | [Deployment](docs/deployment.md), [Self-Hosting](docs/self-hosting.md), [Backend Setup](docs/backend-setup.md), [Frontend Setup](docs/frontend-setup.md) |
 | Legal | [Privacy Policy](docs/privacy-policy.md), [Terms of Service](docs/terms-of-service.md) |

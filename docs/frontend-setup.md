@@ -1,20 +1,10 @@
-# Frontend Setup Guide
-
-!!! warning "Self-Hosting Not Recommended"
-    This guide is for advanced users who want to self-host Ministry Mapper. We don't encourage self-hosting because of the technical work, upkeep and security duties involved.
-
-    **Most users should** use the hosted service at **[ministry-mapper.com](https://ministry-mapper.com)**.
-
-!!! info "Looking for User Documentation?"
-    If you want to learn how to use Ministry Mapper, see [Getting Started](getting-started.md) or the [User Guide](user-guide.md) instead.
-
-## Overview
+# Frontend setup
 
 The frontend ([ministry-mapper-v2](https://github.com/rimorin/ministry-mapper-v2)) is a React single-page app. It talks to a PocketBase backend ([ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be)) and builds to a folder of static files you can serve from any web server.
 
-For the full self-hosting walkthrough, see the [Self-Hosting Guide](self-hosting.md).
+For the full walk-through, see [Self-hosting](self-hosting.md).
 
-## Technology Stack
+## Technology stack
 
 - **Node.js >= 24.15.0** (`engines.node` in `package.json`). CI builds with Node 26.
 - **React 19**, compiled with the **React Compiler** in both the build and the tests
@@ -31,7 +21,7 @@ For the full self-hosting walkthrough, see the [Self-Hosting Guide](self-hosting
 - **Vitest** for tests, **Oxlint** for linting and **Oxfmt** for formatting (there is no ESLint or Prettier)
 - Optional services: **LaunchDarkly** (feature flags), **Sentry** (errors), **Umami** (analytics)
 
-## Local Development
+## Local development
 
 ### 1. Clone and install
 
@@ -54,7 +44,7 @@ At minimum, set `VITE_POCKETBASE_URL` (for example `http://localhost:8090`) and 
 !!! note "`.env.example` vs `.env.sample`"
     The frontend template is **`.env.example`**. The backend repository uses **`.env.sample`**.
 
-You also need a running backend. See the [Backend Setup Guide](backend-setup.md).
+You also need a running backend. See the [Backend setup](backend-setup.md).
 
 ### 3. Start the dev server
 
@@ -88,7 +78,7 @@ The app opens at `http://localhost:3000`. If port 3000 is taken, Vite picks the 
 
 There is no `dev` or `preview` script: use `npm start` and `npm run serve`.
 
-## Environment Variables
+## Environment variables
 
 Vite reads these **at build time** and writes them into the JavaScript bundle. Changing a value on your host has no effect until you rebuild.
 
@@ -121,7 +111,7 @@ Vite reads these **at build time** and writes them into the JavaScript bundle. C
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | Upload source maps to Sentry during `npm run build` |
 | `ANALYZE` | Any value writes a bundle report to `stats.html` |
 
-## Feature Flags
+## Feature flags
 
 LaunchDarkly is optional. The app reads three flags:
 
@@ -159,7 +149,7 @@ Set `VITE_UMAMI_SRC_URL` and `VITE_UMAMI_WEBSITE_ID` to turn on Umami. The app r
 
 `VITE_GEOAPIFY_API_KEY` covers three Geoapify services: map tiles, address search (autocomplete) and routing for directions. All three share one key and one quota, so if the key is missing or over quota, all three fail together. Get a key at [geoapify.com](https://www.geoapify.com).
 
-## Building and Deploying
+## Building and deploying
 
 ```bash
 npm run build
@@ -205,7 +195,7 @@ server {
 }
 ```
 
-## App Updates
+## App updates
 
 The app is a Progressive Web App. A hand-written manifest ships at `public/site.webmanifest` (the PWA plugin runs with `manifest: false`), and the service worker precaches the app shell. Translation chunks are not precached; each one is cached the first time it is used.
 
@@ -217,7 +207,7 @@ How a new build reaches people:
 4. **Forced updates.** Set `"minVersion"` in `package.json` to make older clients drop their cached app and reload without asking. Edits waiting to sync stay safe in IndexedDB.
 5. **Missing chunks.** If a lazy chunk from an old build is gone, the app reloads once. If that fails, it drops the service worker and its cache and reloads again. After that it stops and shows the error screen.
 
-## Logo and Icons
+## Logo and icons
 
 All icons come from one drawing, `brand/logo.svg`. To change the logo:
 
@@ -240,7 +230,7 @@ The app ships 8 languages: English (`en`), Español (`es`), Bahasa Indonesia (`i
 
 To add a language, add its `translation.json` with every key from English, add it to `LANGUAGE_OPTIONS` in `src/i18n/LanguageContext.tsx` and to `SUPPORTED_LOCALES` in `scripts/prebuild.js`, and update `src/i18n/locales.test.ts`.
 
-## Code Quality and CI
+## Code quality and CI
 
 - **Oxlint** (`.oxlintrc.json`) lints and **Oxfmt** (`.oxfmtrc.json`) formats: double quotes, no trailing commas, 2-space indent.
 - Unused variables and parameters take a `_` prefix.

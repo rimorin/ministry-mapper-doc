@@ -1,0 +1,51 @@
+# Troubleshooting
+
+Find your problem below. If it is not here, ask your administrator or see the [FAQ](../faq.md).
+
+## I can't create an account
+
+Check the email address. The password needs at least 6 characters, with a number and a capital letter. Or use **Continue with Google** or **Continue with Apple**.
+
+## I can't sign in
+
+Check the email address and password, or use **Forgot password?**. If you signed up with Google or Apple, use that button. "Too many attempts" means wait a while and try again.
+
+## No email or code arrived
+
+Check your spam folder, wait a few minutes, then ask for a new one. Codes expire after a few minutes.
+
+## "Your account isn't part of a congregation yet"
+
+An administrator has not added you. See [Waiting for access](account.md#waiting-for-access).
+
+## I can't see a menu or button
+
+It may need a higher role, or be switched on per congregation. Publishers see only their maps, under **My Maps**. See [Roles](roles.md).
+
+## "This map is no longer available"
+
+The link ran out or was deleted. Ask your conductor for a new one.
+
+## My changes don't show for others
+
+Look for the 📤 badge. If it is there, your changes are waiting for a connection and will send by themselves. Keep the page open until it goes away.
+
+## "Your session expired"
+
+Sign in again. Changes you made offline stay on the device and are sent afterwards.
+
+## "App update pending"
+
+Close your other Ministry Mapper tabs so the update can finish.
+
+## The app looks out of date
+
+Tap **Reload** on the update message, or close the tab and open it again.
+
+## Directions or Use my location don't work
+
+Allow location for the site in your browser or phone settings, then try again.
+
+## Report a bug
+
+Open an issue on [GitHub](https://github.com/rimorin/ministry-mapper-v2/issues).
