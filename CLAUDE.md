@@ -34,7 +34,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - No duplicated tables or lists across pages; no empty or one-line sections. Trim before you add: an update should leave a page the same length or shorter. Limits: a user guide page under 200 lines, every other page under 500.
 
 **Understated look**
-- Neutral black, white and greys. The brand red is for links and hover only: no coloured blocks, gradients, cards, badges or icons.
+- Neutral black, white and greys. The brand red is for links, hover and the numbered markers on screenshots only: no coloured blocks, gradients, cards, badges or icons.
 - White space instead of boxes; thin borders only where they separate.
 - Inter for text and JetBrains Mono for code, self-hosted by the `privacy` plugin, so no page loads anything from another site.
 - Note boxes stay quiet: a thin coloured left edge on a grey background, no filled title bar.
