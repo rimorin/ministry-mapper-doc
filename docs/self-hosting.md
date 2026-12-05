@@ -7,13 +7,8 @@ This guide takes you from nothing to a working copy of Ministry Mapper on your o
 
 ## What you will set up
 
-```
-Browser ──HTTPS──> static host ──> frontend files (build/)
-   │
-   └─HTTPS──> reverse proxy ──> backend container :8080 ──> pb_data/ (volume)
-                                                               │
-                                       Litestream sidecar ─────┘──> S3-compatible bucket
-```
+![What you will set up: a static host for the front end, a reverse proxy and backend container, and Litestream backing up to a bucket](assets/diagrams/self-hosting-light.svg#only-light)
+![What you will set up: a static host for the front end, a reverse proxy and backend container, and Litestream backing up to a bucket](assets/diagrams/self-hosting-dark.svg#only-dark)
 
 The example below uses one Linux server (amd64) with Docker, Docker Compose and nginx. Any platform that meets the [backend](deployment.md#what-the-backend-needs) and [frontend](deployment.md#what-the-frontend-needs) needs works the same way.
 

@@ -19,18 +19,8 @@ under [Migrations](#migrations).
 
 ## Entity relationships
 
-```
-congregations
- ├── territories ── maps ── addresses ── address_options ──► options
- │                   ├── assignments ──► users (assignees)
- │                   └── messages
- ├── options
- ├── roles ◄── users
- ├── groups ──► users (members)
- ├── addresses_log, assignments_log, roles_log, territories_log
- └── assistant_conversations ── assistant_questions
-     assistant_name_links ──► users
-```
+![Entity relationships: congregations hold territories, maps, addresses and the other collections](assets/diagrams/data-model-light.svg#only-light)
+![Entity relationships: congregations hold territories, maps, addresses and the other collections](assets/diagrams/data-model-dark.svg#only-dark)
 
 Progress is not a separate collection. It lives in `maps.aggregates` (JSON) and in
 the `progress` number on `maps` and `territories`.

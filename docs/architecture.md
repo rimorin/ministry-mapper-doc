@@ -9,30 +9,8 @@ This page describes production as of front end **v2.17.2** and backend PocketBas
 
 ## System diagram
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ Browser / installed PWA                                          │
-│ React app: staff shell, publisher "My Maps", share-link map page │
-└───────┬───────────────────────────────┬──────────────────────────┘
-        │ REST + realtime (SSE)         │ direct from the browser
-        │                               ▼
-        │                    Geoapify (tiles, search, routes)
-        │                    LaunchDarkly, Sentry, Umami
-┌───────▼──────────────────────────────────────────────────────────┐
-│ Backend container (port 8080)                                    │
-│                                                                  │
-│  PocketBase: auth, collection CRUD, realtime, admin dashboard    │
-│  Custom routes   /map/* /territory/* /address/* /assistant/* ... │
-│  Hooks           access scope, progress, audit logs, emails      │
-│  Scheduler       9 cron jobs, each behind a LaunchDarkly flag    │
-│  Assistant       OpenAI-backed Mapper Assistant                  │
-│                                                                  │
-│  SQLite in /app/pb_data ──── Litestream ────► Cloudflare R2      │
-└───────┬──────────────────────────────────────────────────────────┘
-        ▼
-  MailerSend (app email), SMTP (sign-in email), OpenAI,
-  LaunchDarkly, Sentry
-```
+![System diagram: the browser talks to the backend container, which keeps data in SQLite, backs it up to Cloudflare R2 and calls outside services](assets/diagrams/system-light.svg#only-light)
+![System diagram: the browser talks to the backend container, which keeps data in SQLite, backs it up to Cloudflare R2 and calls outside services](assets/diagrams/system-dark.svg#only-dark)
 
 Every custom route is a `POST` with a JSON body, except `GET /api/db-health`. Plain
 collection reads and writes use PocketBase's own REST API at
@@ -101,16 +79,8 @@ collection reads and writes use PocketBase's own REST API at
 
 ## Data model
 
-```
-Congregation
- ├── Territory ── Map ── Address ── Address Option ──► Option
- │                 ├── Assignment (share link, given to accounts)
- │                 └── Message
- ├── Option (household types)
- ├── Role ◄── User
- ├── Group (members for the member picker)
- └── Audit logs, assistant history
-```
+![Data model: congregations hold territories, maps, addresses and the other collections](assets/diagrams/data-model-light.svg#only-light)
+![Data model: congregations hold territories, maps, addresses and the other collections](assets/diagrams/data-model-dark.svg#only-dark)
 
 Almost every record belongs to one congregation, and access checks start there. See
 [Data Models & Schema](data-models.md) for each collection and its fields.

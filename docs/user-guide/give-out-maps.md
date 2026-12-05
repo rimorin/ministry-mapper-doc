@@ -6,9 +6,20 @@ Conductors and administrators work from the admin screens. Everything here is op
 
 ![Admin screen on a computer](../assets/screenshots/admin_dashboard.png)
 
-- **Sidebar** (left): **Workspace** shows the open territory with its progress, **My Maps** and **Mapper Assistant**. Administrators also see the **Territory** and **Congregation** menus. Your name, **Updates**, **Theme** and **Language** are at the bottom.
-- **Header**: the territory name, list or map view, sort, **Quick Link**, and **New Map** for administrators.
-- **Map rows**: each map shows its name, **Not Done** and **Not Home** counts, a progress badge, and buttons: **Personal** (administrators), **Assign**, **Direction**, **Messages**, **Filter** and **Address** (administrators). A street of houses also has **Map View**.
+1. **Sidebar** (left): **Workspace** shows the open territory with its progress, **My Maps** and **Mapper Assistant**. Administrators also see the **Territory** and **Congregation** menus. Your name, **Updates**, **Theme** and **Language** are at the bottom.
+2. **Header**: the territory name, list or map view, sort, **Quick Link**, and **New Map** for administrators.
+3. **Map rows**: each map shows its name, **Not Done** and **Not Home** counts and a progress badge, with a row of buttons under it.
+
+![The buttons on a map row](../assets/screenshots/map_row_buttons.png)
+
+1. **Personal** (administrators): give one person the map until a date you pick. See [Personal links](territories-and-maps.md#personal-links).
+2. **Assign**: give the map out with a link. A number beside it counts the active links. See [Assign a map](#assign-a-map).
+3. **Direction**: the map's location and a route to it.
+4. **Messages**: notes about the whole map. See [Messages](#messages).
+5. **Filter**: highlight addresses by status or household type.
+6. **Address** (administrators): change the map's units, floors, name or location. See [The Address menu](territories-and-maps.md#the-address-menu).
+
+A street of houses also has **Map View**. Near the end of a map, **Next** appears at the right.
 
 On a phone, tap the menu button at the top left to open the sidebar.
 

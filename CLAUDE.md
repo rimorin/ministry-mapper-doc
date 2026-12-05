@@ -6,7 +6,7 @@ User and technical docs for Ministry Mapper, live at **doc.ministry-mapper.com**
 
 - `mkdocs/bin/mkdocs build --strict` must pass (`mkdocs/` is a venv; `site/` is not committed).
 - Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the run and check the live page.
-- CI pins `mkdocs-material~=9.8`; keep the local venv on the same version. Material is in maintenance mode until 5 May 2027, and Zensical (same team, reads `mkdocs.yml`) is its successor. Plan that move before then; don't adopt new Material plugins in the meantime.
+- CI pins `mkdocs-material~=9.8` and `mkdocs-glightbox~=0.5` (tap to zoom on images); keep the local venv on the same versions. Material is in maintenance mode until 5 May 2027, and Zensical (same team, reads `mkdocs.yml`, has glightbox built in) is its successor. Plan that move before then; add no other plugins in the meantime.
 
 ## Requirements
 
@@ -39,7 +39,8 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - Inter for text and JetBrains Mono for code, self-hosted by the `privacy` plugin, so no page loads anything from another site.
 - Note boxes stay quiet: a thin coloured left edge on a grey background, no filled title bar.
 - The home page stays one quiet column: title, one line, two buttons, four links, a note. No screenshots on it.
-- Diagrams are SVGs in `docs/assets/diagrams/`, drawn in the same greys, with a light and a dark file shown through `#only-light` and `#only-dark`.
+- Diagrams are SVGs in `docs/assets/diagrams/`, drawn in the same greys by `tools/diagrams.py` (edit it and run `python3 tools/diagrams.py`; never hand-edit the SVGs), with a light and a dark file shown through `#only-light` and `#only-dark`. Use a diagram, not a text drawing in a code block, for anything with boxes and arrows.
+- Busy screens get small numbered markers that match a numbered list under the screenshot; the `update-docs` skill draws them.
 - `extra.css` frames every screenshot; phone shots take `{ width="320" }`. No inline styles, and no raw HTML outside the home page.
 - Check any change to the look in light, dark and at phone width before pushing.
 

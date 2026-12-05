@@ -44,6 +44,9 @@ theme:
 plugins:
   - search
   - privacy
+  - glightbox:
+      auto_themed: true
+      background: var(--md-default-bg-color)
 
 extra_css:
   - stylesheets/extra.css

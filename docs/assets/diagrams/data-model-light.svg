@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 482" width="400" height="482" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>Collections and how they link: almost every record belongs to a congregation</title>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#71717a"/></marker></defs>
+<path d="M12.5 29.5 L12.5 458.5" fill="none" stroke="#71717a"/>
+<rect x="0.5" y="3.5" width="111.60000000000001" height="26" rx="6" fill="#18181b" stroke="none"/>
+<text x="10.5" y="20.5" font-size="12" font-weight="500" fill="#ffffff" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">congregations</text>
+<path d="M40.5 63.5 L40.5 84.5" fill="none" stroke="#71717a"/>
+<path d="M12.5 50.5 L28.5 50.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="37.5" width="97.2" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="54.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">territories</text>
+<path d="M68.5 97.5 L68.5 220.5" fill="none" stroke="#71717a"/>
+<path d="M40.5 84.5 L56.5 84.5" fill="none" stroke="#71717a"/>
+<rect x="56.5" y="71.5" width="46.8" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="66.5" y="88.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">maps</text>
+<path d="M96.5 131.5 L96.5 152.5" fill="none" stroke="#71717a"/>
+<path d="M68.5 118.5 L84.5 118.5" fill="none" stroke="#71717a"/>
+<rect x="84.5" y="105.5" width="82.8" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="94.5" y="122.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">addresses</text>
+<path d="M96.5 152.5 L112.5 152.5" fill="none" stroke="#71717a"/>
+<rect x="112.5" y="139.5" width="126.0" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="122.5" y="156.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">address_options</text>
+<text x="248.5" y="156.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">→ options</text>
+<path d="M68.5 186.5 L84.5 186.5" fill="none" stroke="#71717a"/>
+<rect x="84.5" y="173.5" width="97.2" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="94.5" y="190.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">assignments</text>
+<text x="191.7" y="190.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">→ users (assignees)</text>
+<path d="M68.5 220.5 L84.5 220.5" fill="none" stroke="#71717a"/>
+<rect x="84.5" y="207.5" width="75.6" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="94.5" y="224.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">messages</text>
+<path d="M12.5 254.5 L28.5 254.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="241.5" width="68.4" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="258.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">options</text>
+<text x="106.9" y="258.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">household types</text>
+<path d="M12.5 288.5 L28.5 288.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="275.5" width="54.0" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="292.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">roles</text>
+<text x="92.5" y="292.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">← users</text>
+<path d="M12.5 322.5 L28.5 322.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="309.5" width="61.2" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="326.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">groups</text>
+<text x="99.7" y="326.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">→ users (members)</text>
+<path d="M12.5 356.5 L28.5 356.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="343.5" width="111.60000000000001" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="360.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">addresses_log</text>
+<text x="150.10000000000002" y="360.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">and the other audit logs</text>
+<path d="M40.5 403.5 L40.5 424.5" fill="none" stroke="#71717a"/>
+<path d="M12.5 390.5 L28.5 390.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="377.5" width="183.6" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="394.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">assistant_conversations</text>
+<path d="M40.5 424.5 L56.5 424.5" fill="none" stroke="#71717a"/>
+<rect x="56.5" y="411.5" width="154.8" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="66.5" y="428.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">assistant_questions</text>
+<path d="M12.5 458.5 L28.5 458.5" fill="none" stroke="#71717a"/>
+<rect x="28.5" y="445.5" width="162.0" height="26" rx="6" fill="#f4f4f5" stroke="none"/>
+<text x="38.5" y="462.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">assistant_name_links</text>
+<text x="200.5" y="462.5" font-size="12" font-weight="400" fill="#71717a" text-anchor="start">→ users</text>
+</svg>
