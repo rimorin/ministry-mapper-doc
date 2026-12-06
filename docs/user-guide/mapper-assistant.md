@@ -20,6 +20,8 @@ Anyone can ask about:
     - Which territories have not been completed in 6 months?
     - Which maps are free to assign?
     - What is free to work near me?
+    - Show me 101 Garden Avenue
+    - What needs fixing in our setup?
 - **Homes**
     - Which units in 101 Garden Avenue are not done?
     - Which homes have reached the try limit?
@@ -52,7 +54,7 @@ Ask in your own words. The assistant prepares the change on a card for you to ch
 
 Nothing changes until you tap. Resets, taking back a link and emails cannot be undone.
 
-What you can change follows your role. **Read Only** members can only ask questions.
+What you can change follows your role. **Read Only** members can only ask questions. Publishers do not have the assistant.
 
 ### As a conductor
 
@@ -65,6 +67,7 @@ What you can change follows your role. **Read Only** members can only ask questi
 - **Record homes**
     - Mark unit 05-06 in 101 Garden Avenue as do not call
     - Add a note to unit 03-01 in 101 Garden Avenue: gate locked
+    - Set unit 04-02 in 101 Garden Avenue to Tamil
     - Mark floors 2 to 5 of 103 Garden Avenue as done
     - Reset the homes that reached the nobody-home limit in T01
 
@@ -81,19 +84,25 @@ Everything a conductor can, and:
     - Move 101 Garden Avenue to T02
     - Rename unit 01 to 1A in 101 Garden Avenue
     - Set the location of 101 Garden Avenue to where I am
+    - Rename 103 Garden Avenue to Block 103, or change T03's code to H03
+    - In T01, put 101 Garden Avenue last
 - **Start again**
-    - Reset territory T02
+    - Reset 103 Garden Avenue, or all of T02
     - Return do-not-call homes marked over 2 years ago
 - **People**
     - Make Sarah Wong a conductor
     - Add Ruth Ng, Joshua Tan and Daniel Lim as conductors
+    - Remove Ruth Ng's access
     - Give 101 Garden Avenue to Sarah Wong with a personal link for 14 days
 - **Messages and reports**
     - Pin on 101 Garden Avenue: use the side gate
+    - Unpin the instructions on 101 Garden Avenue
     - Mark all unread messages as read
     - Email me the report
 - **Settings**
     - Set the nobody-home try limit to 3
+    - Make links last 8 hours
+    - Count a territory as completed at 95%
 
 ## Add many maps from a file or photo
 
@@ -118,6 +127,8 @@ One card holds up to 60 maps. The file is not kept: for the rest, attach it agai
 
 - Names of people in your records are hidden from the AI. Names you type yourself, or that appear in notes or photos, may still be sent.
 - Answers can be wrong, so check the data before you act on one.
-- Questions and changes about members' accounts and groups, such as "Who has no map yet?" or "Move Sarah from Group 1 to Group 2", work where the publisher role is switched on for your congregation.
+- Questions and changes about members' accounts and groups, such as "Who has no map yet?", "Add Joshua to the map Sarah has" or "Move Sarah from Group 1 to Group 2", work where the publisher role is switched on for your congregation.
+- It replies in the language the app is set to.
+- Follow-up questions carry on the same conversation. To start afresh, tap the pen icon (**New conversation**); changes made before then lose their **Undo**.
 - There is a daily question limit.
 - Past conversations are under the clock icon. They are deleted 90 days after their last question.
