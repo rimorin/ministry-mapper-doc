@@ -1,0 +1,3515 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="How to use Ministry Mapper, territory maps for door-to-door ministry, and how to run your own server">
+      
+      
+        <meta name="author" content="Ministry Mapper Team">
+      
+      
+        <link rel="canonical" href="https://doc.ministry-mapper.com/data-models/">
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Data models - Ministry Mapper</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../assets/external/fonts.googleapis.com/css.56f7ac64.css">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: var(--md-default-bg-color); }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-models" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Ministry Mapper" class="md-header__button md-logo" aria-label="Ministry Mapper" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ministry Mapper
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Data models
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../user-guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../deployment/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Self-hosting
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Technical
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Ministry Mapper" class="md-nav__button md-logo" aria-label="Ministry Mapper" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    Ministry Mapper
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../user-guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/terms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key terms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/account/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sign in and your account
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/roles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Publishers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/work-a-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work a map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/my-maps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    My Maps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conductors
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Conductors
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/give-out-maps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Give out maps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5">
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrators
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Administrators
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/territories-and-maps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Territories and maps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/people/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    People
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/congregation-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Congregation settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/mapper-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mapper Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6">
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language, theme and updates
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Self-hosting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../self-hosting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-hosting guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backend-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backend setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frontend-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frontend setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Technical
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data models
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#entity-relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity relationships
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-access-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How access works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core collections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core collections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#congregations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        congregations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#territories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        territories
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        maps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#address_options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        address_options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        messages
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        users
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#audit-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistant-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant collections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analytics-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analytics views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#business-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Business rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#territory-rounds-s-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Territory rounds (S-13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#floors-and-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Floors and codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relationships-and-cascades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships and cascades
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#entity-relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entity relationships
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-access-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How access works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core collections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core collections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#congregations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        congregations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#territories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        territories
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        maps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#address_options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        address_options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assignments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        messages
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        roles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        users
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#audit-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit logs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#assistant-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant collections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#analytics-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analytics views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#business-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Business rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#territory-rounds-s-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Territory rounds (S-13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#floors-and-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Floors and codes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relationships-and-cascades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships and cascades
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../architecture/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Technical
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="data-models">Data models<a class="headerlink" href="#data-models" title="Permanent link">¶</a></h1>
+<p>Ministry Mapper stores everything in SQLite through PocketBase. Almost every record
+belongs to one congregation, and access checks start there.</p>
+<p>The schema comes from one snapshot migration,
+<code>migrations/1790062397_collections_snapshot.go</code>, plus the follow-up migrations listed
+under <a href="#migrations">Migrations</a>.</p>
+<p><strong>28 collections in total:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Collections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core (11)</td>
+<td><code>congregations</code>, <code>territories</code>, <code>maps</code>, <code>addresses</code>, <code>address_options</code>, <code>options</code>, <code>assignments</code>, <code>messages</code>, <code>roles</code>, <code>groups</code>, <code>users</code> (auth)</td>
+</tr>
+<tr>
+<td>Audit logs (4)</td>
+<td><code>addresses_log</code>, <code>assignments_log</code>, <code>roles_log</code>, <code>territories_log</code></td>
+</tr>
+<tr>
+<td>Assistant (3)</td>
+<td><code>assistant_conversations</code>, <code>assistant_questions</code>, <code>assistant_name_links</code></td>
+</tr>
+<tr>
+<td>Analytics views (5)</td>
+<td><code>analytics_maps</code>, <code>analytics_territories</code>, <code>analytics_daily_status</code>, <code>analytics_not_home</code>, <code>analytics_user_audit</code></td>
+</tr>
+<tr>
+<td>PocketBase system (5)</td>
+<td><code>_superusers</code>, <code>_mfas</code>, <code>_otps</code>, <code>_externalAuths</code>, <code>_authOrigins</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="entity-relationships">Entity relationships<a class="headerlink" href="#entity-relationships" title="Permanent link">¶</a></h2>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom" data-gallery="light"><img alt="Entity relationships: congregations hold territories, maps, addresses and the other collections" src="../assets/diagrams/data-model-light.svg#only-light"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom" data-gallery="dark"><img alt="Entity relationships: congregations hold territories, maps, addresses and the other collections" src="../assets/diagrams/data-model-dark.svg#only-dark"></a></p>
+<p>Progress is not a separate collection. It lives in <code>maps.aggregates</code> (JSON) and in
+the <code>progress</code> number on <code>maps</code> and <code>territories</code>.</p>
+<h2 id="how-access-works">How access works<a class="headerlink" href="#how-access-works" title="Permanent link">¶</a></h2>
+<p>API rules on the collections stay basic: "signed in", or "has a <code>link-id</code> header".
+Go hooks do the real scoping, so list, view, realtime and <code>?expand=</code> all apply the
+same checks. Below, <strong>staff</strong> means the administrator, conductor and read_only roles.
+A <code>publisher</code> role never counts as staff.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Read</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregations</code></td>
+<td>Staff of that congregation, or a link in it (view only; no list)</td>
+<td>Update: administrator. Create and delete: superuser</td>
+</tr>
+<tr>
+<td><code>territories</code></td>
+<td>Staff (list must filter by <code>congregation</code>)</td>
+<td>Administrator. Reset and delete through <code>/territory/*</code>: administrator or conductor</td>
+</tr>
+<tr>
+<td><code>maps</code></td>
+<td>Staff, or a link for that map (list must filter by <code>territory</code> or <code>congregation</code>)</td>
+<td>Administrator; creation through <code>/map/add</code></td>
+</tr>
+<tr>
+<td><code>addresses</code></td>
+<td>Staff, or a link for that map (list must filter by <code>map</code>)</td>
+<td>Superuser only at the API. The app writes through <code>/address/*</code> and <code>/map/*</code> routes</td>
+</tr>
+<tr>
+<td><code>address_options</code></td>
+<td>Staff, or a link for that map</td>
+<td>Superuser only at the API. Written by <code>/address/*</code>, <code>/map/*</code> and <code>/options/update</code></td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>Staff, or a link in that congregation</td>
+<td>Superuser only at the API. Written by <code>/options/update</code> (administrator)</td>
+</tr>
+<tr>
+<td><code>assignments</code></td>
+<td>Staff of that congregation, the link's creator and assignees, or the link itself</td>
+<td>Create and delete: administrator or conductor. No update rule; assignees change through <code>/assignment/assignees</code></td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td>Staff, or a link for that map (list only)</td>
+<td>Create: staff or a link. Update and delete: administrator</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>Your own rows, or the roster of a congregation where you are staff</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>Staff of that congregation</td>
+<td>Administrator</td>
+</tr>
+<tr>
+<td><code>users</code></td>
+<td>Your own record, or accounts sharing a congregation with you (view only). Listing is superuser-only; administrators use <code>/user/search</code></td>
+<td>Create: public sign-up or OAuth2. Update: yourself. Delete: superuser</td>
+</tr>
+<tr>
+<td>Logs, assistant, analytics</td>
+<td>Superuser only</td>
+<td>Server only</td>
+</tr>
+</tbody>
+</table>
+<p>Most list rules also require a <code>fields</code> parameter. List filters are checked
+against the caller's scope, and the returned rows are pruned again after the query.
+When a request carries a <code>link-id</code>, only the link decides; it never falls back to the
+caller's role.</p>
+<h2 id="core-collections">Core collections<a class="headerlink" href="#core-collections" title="Permanent link">¶</a></h2>
+<h3 id="congregations">congregations<a class="headerlink" href="#congregations" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td>text</td>
+<td>Congregation code</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expiry_hours</code></td>
+<td>number</td>
+<td>How long a share link lasts. Fractions allowed; zero or less means 24</td>
+</tr>
+<tr>
+<td><code>max_tries</code></td>
+<td>number</td>
+<td>"Not home" visits after which an address counts as done. Zero or less means no limit</td>
+</tr>
+<tr>
+<td><code>completion_threshold</code></td>
+<td>number</td>
+<td>Integer 50–100. Progress at which a territory round counts as complete. Default 90</td>
+</tr>
+<tr>
+<td><code>origin</code></td>
+<td>select</td>
+<td>Country code: <code>us</code>, <code>cn</code>, <code>in</code>, <code>mx</code>, <code>eg</code>, <code>sa</code>, <code>bd</code>, <code>br</code>, <code>id</code>, <code>jp</code>, <code>kr</code>, <code>sg</code>, <code>my</code></td>
+</tr>
+<tr>
+<td><code>timezone</code></td>
+<td>select</td>
+<td>One of 20 IANA zones, from <code>America/New_York</code> to <code>Pacific/Auckland</code></td>
+</tr>
+</tbody>
+</table>
+<p>A change to <code>max_tries</code> recounts every map in the congregation. A change to
+<code>max_tries</code> or <code>completion_threshold</code> rechecks every territory's round. Any update
+clears the cached quick-link settings.</p>
+<h3 id="territories">territories<a class="headerlink" href="#territories" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>number</td>
+<td>Integer 0–100, summed from the maps</td>
+</tr>
+<tr>
+<td><code>coordinates</code></td>
+<td>JSON</td>
+<td>The boundary: an array of <code>{"lat", "lng"}</code> points, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>round_started_at</code></td>
+<td>date</td>
+<td>Start of the current S-13 round. Set on create and on reset</td>
+</tr>
+<tr>
+<td><code>last_completed_at</code></td>
+<td>date</td>
+<td>When the latest round completed</td>
+</tr>
+</tbody>
+</table>
+<p>A territory with fewer than 3 boundary points has no boundary. The map view lists
+such territories separately so they can still be opened.</p>
+<h3 id="maps">maps<a class="headerlink" href="#maps" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>territory</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>number</td>
+<td>Integer. Order within the territory</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>text</td>
+<td>A plain string, or a JSON object of translations</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>select</td>
+<td><code>single</code> (houses) or <code>multi</code> (floors and units)</td>
+</tr>
+<tr>
+<td><code>coordinates</code></td>
+<td>JSON</td>
+<td><code>{"lat", "lng"}</code> or <code>null</code></td>
+</tr>
+<tr>
+<td><code>aggregates</code></td>
+<td>JSON</td>
+<td>Per-status counts, see below</td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>number</td>
+<td>Percentage, 0–100</td>
+</tr>
+<tr>
+<td><code>reset_at</code></td>
+<td>date</td>
+<td>Last reset; decides whether the map counts as reset in the current round</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>aggregates</code> is a contract.</strong> Its keys are camelCase on purpose:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"notDone"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"done"</span><span class="p">:</span><span class="w"> </span><span class="mi">45</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"notHome"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"invalid"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"dnc"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">"completed"</span><span class="p">:</span><span class="w"> </span><span class="mi">53</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">87</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>notHome</code> counts only not-home addresses still under <code>max_tries</code>. Territory progress
+sums <code>$.completed</code> and <code>$.total</code> across maps, and <code>analytics_maps</code> reads the other
+keys with <code>json_extract</code>. Renaming a key breaks both silently.</p>
+<h3 id="addresses">addresses<a class="headerlink" href="#addresses" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code>, <code>territory</code>, <code>map</code></td>
+<td>relation</td>
+<td>Copied down for fast queries; all cascade delete</td>
+</tr>
+<tr>
+<td><code>floor</code></td>
+<td>number</td>
+<td>Floor number. Below floor 1, numbering skips 0 and goes to -1</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>text</td>
+<td>Unit code, required, pattern <code>^[a-zA-Z0-9-]+$</code></td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>number</td>
+<td>Column order in the map grid, shared by every floor of the same code</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>select</td>
+<td><code>not_done</code>, <code>done</code>, <code>not_home</code>, <code>do_not_call</code>, <code>invalid</code></td>
+</tr>
+<tr>
+<td><code>not_home_tries</code></td>
+<td>number</td>
+<td>Not-home visit count</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>last_notes_updated</code>, <code>last_notes_updated_by</code></td>
+<td>date, text</td>
+<td>Set by a hook when <code>notes</code> changes</td>
+</tr>
+<tr>
+<td><code>dnc_time</code></td>
+<td>date</td>
+<td>When marked do-not-call</td>
+</tr>
+<tr>
+<td><code>coordinates</code></td>
+<td>JSON</td>
+<td><code>{"lat", "lng"}</code> or <code>null</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>select</td>
+<td>How it was made: <code>app</code>, <code>admin</code>, <code>map_init</code>, <code>floor_copy</code></td>
+</tr>
+<tr>
+<td><code>created_by</code>, <code>updated_by</code></td>
+<td>text</td>
+<td>Set by the server: the account's name, or the link's <code>publisher</code> name</td>
+</tr>
+</tbody>
+</table>
+<p>Household types are not a field here. They live in <code>address_options</code>.</p>
+<p><strong>Hooks on update:</strong></p>
+<ul>
+<li>A notes change stamps <code>last_notes_updated</code> and <code>last_notes_updated_by</code>.</li>
+<li>A status change, or a <code>not_home_tries</code> change, writes an <code>addresses_log</code> row and recounts the map and its territory in the background.</li>
+<li>A notes-only edit does no recount.</li>
+</ul>
+<h3 id="address_options">address_options<a class="headerlink" href="#address_options" title="Permanent link">¶</a></h3>
+<p>The link between an address and its household types.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>address</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>relation</td>
+<td>Copied down for fast queries</td>
+</tr>
+<tr>
+<td><code>option</code></td>
+<td>relation</td>
+<td></td>
+</tr>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Copied down for fast queries</td>
+</tr>
+</tbody>
+</table>
+<p>Each <code>(address, option, map)</code> is unique. Every new address gets the congregation's
+default option: map create, code add and floor add all do this.</p>
+<h3 id="options">options<a class="headerlink" href="#options" title="Permanent link">¶</a></h3>
+<p>Household types, set per congregation.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>text</td>
+<td>Short code, such as <code>RES</code></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>text</td>
+<td>Label</td>
+</tr>
+<tr>
+<td><code>is_countable</code></td>
+<td>bool</td>
+<td>Counts towards progress</td>
+</tr>
+<tr>
+<td><code>is_default</code></td>
+<td>bool</td>
+<td>Given to new addresses; one per congregation</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>number</td>
+<td>Integer display order</td>
+</tr>
+</tbody>
+</table>
+<p>Only addresses with at least one countable option count towards progress. When an
+option is deleted through <code>/options/update</code>, its addresses get the default option.</p>
+<h3 id="assignments">assignments<a class="headerlink" href="#assignments" title="Permanent link">¶</a></h3>
+<p>A share link. The record id <strong>is</strong> the link token.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>text</td>
+<td>25 characters, <code>[a-zA-Z0-9]</code></td>
+</tr>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>relation</td>
+<td>Cascade delete. Must belong to the congregation</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td>relation</td>
+<td>The account that made the link. Set by the server</td>
+</tr>
+<tr>
+<td><code>assignees</code></td>
+<td>relation (up to 20)</td>
+<td>Accounts the link is given to. Each must belong to the congregation</td>
+</tr>
+<tr>
+<td><code>publisher</code></td>
+<td>text</td>
+<td>Name(s) shown on the link and used as the actor for its edits</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>select</td>
+<td><code>normal</code> or <code>personal</code></td>
+</tr>
+<tr>
+<td><code>expiry_date</code></td>
+<td>date</td>
+<td>From the congregation's <code>expiry_hours</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The server checks a link on every request: <code>id</code>, <code>map</code>, and <code>expiry_date &gt; now</code>.</li>
+<li>Assignees see their open links through <code>POST /assignments/mine</code>. Changing assignees after creation goes through <code>POST /assignment/assignees</code>.</li>
+<li>Deleting someone's role takes them off that congregation's links.</li>
+<li><code>cleanUpAssignments</code> deletes expired links every 5 minutes. These deletes fire realtime events, so an open map page learns its link is gone.</li>
+<li>Giving a link to an account emails that account if it turned link emails on.</li>
+</ul>
+<h3 id="messages">messages<a class="headerlink" href="#messages" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Cascade delete. Set by the server from the map</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>relation</td>
+<td>Cascade delete</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>created_by</code></td>
+<td>text</td>
+<td>Set by the server</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>select</td>
+<td><code>publisher</code>, <code>conductor</code> or <code>administrator</code>, set by the server from who sent it</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>bool</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pinned</code></td>
+<td>bool</td>
+<td>Pinned administrator instructions</td>
+</tr>
+</tbody>
+</table>
+<p>Only administrators can send a pinned message. A message sent through a link is
+always type <code>publisher</code>, unpinned and unread.</p>
+<h3 id="roles">roles<a class="headerlink" href="#roles" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user</code></td>
+<td>relation</td>
+<td>Required, cascade delete</td>
+</tr>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Required, cascade delete</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>select</td>
+<td><code>administrator</code>, <code>conductor</code>, <code>read_only</code>, <code>publisher</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Removing someone's access means deleting their row.</li>
+<li><code>publisher</code> opens no congregation data. The account sees only links it was given.</li>
+<li>A change or delete that would leave a congregation without an enabled administrator is refused.</li>
+<li>A role row cannot be moved to another account or congregation.</li>
+<li>Every grant, change and revocation writes a <code>roles_log</code> row. A grant also emails the person.</li>
+<li>Deleting the last role of an account stamps <code>users.unprovisioned_since</code>, and removes the account from that congregation's links and groups.</li>
+</ul>
+<h3 id="groups">groups<a class="headerlink" href="#groups" title="Permanent link">¶</a></h3>
+<p>Groups narrow the member picker to the people a conductor works with, such as a field
+service group. <strong>A group grants nothing.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>congregation</code></td>
+<td>relation</td>
+<td>Required, cascade delete</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td>Required, up to 50 characters, unique per congregation</td>
+</tr>
+<tr>
+<td><code>members</code></td>
+<td>relation (up to 1000)</td>
+<td>Accounts; each must belong to the congregation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="users">users<a class="headerlink" href="#users" title="Permanent link">¶</a></h3>
+<p>PocketBase auth collection.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>email</code></td>
+<td>email</td>
+<td>Sign-in identity. Saved lowercase; unique when not empty</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>password</td>
+<td>Bcrypt, at least 6 characters</td>
+</tr>
+<tr>
+<td><code>verified</code></td>
+<td>bool</td>
+<td>Email verified</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td>Required, 2–50 characters, pattern <code>^[A-Za-z][\w\s\.\-']*$</code>. Extra spaces are trimmed</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td>bool</td>
+<td>A disabled account cannot sign in</td>
+</tr>
+<tr>
+<td><code>assignment_emails</code></td>
+<td>bool</td>
+<td>Opt-in: email me when a link is given to me. Off by default</td>
+</tr>
+<tr>
+<td><code>last_login</code></td>
+<td>date</td>
+<td>Set on every sign-in</td>
+</tr>
+<tr>
+<td><code>unprovisioned_since</code>, <code>unprovisioned_warning_sent_at</code>, <code>unprovisioned_final_warning_sent_at</code></td>
+<td>date</td>
+<td>Used by the no-role account job</td>
+</tr>
+<tr>
+<td><code>inactive_warning_sent_at</code>, <code>inactive_final_warning_sent_at</code></td>
+<td>date</td>
+<td>Used by the inactive account job. Cleared on sign-in</td>
+</tr>
+<tr>
+<td><code>admin_alerted_at</code></td>
+<td>date</td>
+<td>When superusers were alerted about the account</td>
+</tr>
+</tbody>
+</table>
+<p><code>last_login</code> and the lifecycle dates are hidden fields: only superusers and the
+server can read or set them.</p>
+<p><strong>Auth settings:</strong></p>
+<ul>
+<li>Password sign-in with <code>email</code> as the identity.</li>
+<li>OAuth2: Google and Apple, set up per environment. The provider's <code>name</code> maps to <code>name</code>. An OAuth2 email matches an existing account regardless of case.</li>
+<li>Auth rule <code>disabled = false</code>. Disabling an account also refreshes its token key, which cancels existing sessions.</li>
+<li>Sign-in lasts 30 days.</li>
+<li>Email OTP: 4 digits, 180 seconds. MFA: email OTP as a second factor, 30-minute window, skipped for OAuth2.</li>
+<li>New-location sign-in alerts are on.</li>
+</ul>
+<p>The snapshot ships OTP and MFA turned on, but <code>initial_user_auth.go</code> runs after it and
+sets them from <code>PB_OTP_ENABLED</code> and <code>PB_MFA_ENABLED</code> (on only when exactly <code>true</code>).
+That happens on the first migration run only; after that, change them in the
+PocketBase dashboard.</p>
+<h2 id="audit-logs">Audit logs<a class="headerlink" href="#audit-logs" title="Permanent link">¶</a></h2>
+<p>All four are superuser-only and written by the server. User relations come with an
+<code>*_email</code> copy, because accounts are deleted automatically and a deleted account
+blanks every relation to it. <code>changed_by</code> is empty when the actor is a superuser or a
+job, since they have no <code>users</code> record.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Written when</th>
+<th>Main fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addresses_log</code></td>
+<td>An address's status or not-home count changes</td>
+<td><code>address</code>, <code>congregation</code>, <code>territory</code> and <code>map</code> (plain text ids), <code>old_status</code>, <code>new_status</code>, <code>old_tries</code>, <code>new_tries</code>, <code>changed_by</code> (a name)</td>
+</tr>
+<tr>
+<td><code>assignments_log</code></td>
+<td>A link is made (<code>assigned</code>), deleted (<code>unassigned</code>), expires (<code>expired</code>) or its assignees change (<code>reassigned</code>)</td>
+<td><code>assignment</code>, <code>congregation</code>, <code>map</code>, <code>user</code>, <code>assignees</code>, <code>assignee_emails</code>, <code>publisher</code>, <code>type</code>, <code>expiry_date</code>, <code>action</code>, <code>changed_by</code></td>
+</tr>
+<tr>
+<td><code>roles_log</code></td>
+<td>A role is <code>granted</code>, <code>changed</code> or <code>revoked</code></td>
+<td><code>congregation</code>, <code>user</code>, <code>old_role</code>, <code>new_role</code>, <code>action</code>, <code>changed_by</code></td>
+</tr>
+<tr>
+<td><code>territories_log</code></td>
+<td>A territory is <code>reset</code>, has a <code>map_reset</code>, is <code>completed</code> or <code>deleted</code></td>
+<td><code>congregation</code>, <code>territory</code> and <code>territory_code</code> (text), <code>action</code>, <code>details</code> (JSON), <code>changed_by</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>addresses_log</code> rows from before <code>old_tries</code> and <code>new_tries</code> existed hold 0 in both.</p>
+<h2 id="assistant-collections">Assistant collections<a class="headerlink" href="#assistant-collections" title="Permanent link">¶</a></h2>
+<p>Superuser-only; the assistant routes read and write them.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assistant_conversations</code></td>
+<td>One per conversation: <code>congregation</code>, <code>user</code>, <code>title</code> (up to 120 characters), <code>last_question</code></td>
+</tr>
+<tr>
+<td><code>assistant_questions</code></td>
+<td>Each question: <code>question</code>, the <code>answer</code> with names as tokens, <code>tools</code> used, token counts, <code>rating</code> (-1, 0 or 1) and <code>reason</code>, <code>cards</code> (proposed changes and their outcome), <code>steps</code> (lookups and their rows, names included), <code>view</code> (the territory and map open), <code>status</code></td>
+</tr>
+<tr>
+<td><code>assistant_name_links</code></td>
+<td>A name an admin typed, reduced to its words (<code>alias</code>), and the account they confirmed it means. One account per alias per congregation</td>
+</tr>
+</tbody>
+</table>
+<p>Deleting a conversation deletes its questions. <code>cleanUpAssistantQuestions</code> deletes
+conversations 90 days after their last question.</p>
+<h2 id="analytics-views">Analytics views<a class="headerlink" href="#analytics-views" title="Permanent link">¶</a></h2>
+<p>Five read-only SQL views, superuser-only. They hold no rows of their own and feed the
+monthly report.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>analytics_maps</code></td>
+<td>Each map with its <code>aggregates</code> flattened into <code>done</code>, <code>not_done</code>, <code>not_home</code>, <code>dnc</code>, <code>invalid</code> columns, and its coordinates as <code>lat</code> and <code>lng</code></td>
+</tr>
+<tr>
+<td><code>analytics_territories</code></td>
+<td>Each territory with its congregation name, address count and a count per status</td>
+</tr>
+<tr>
+<td><code>analytics_daily_status</code></td>
+<td>Status changes per day, congregation, territory and new status, from <code>addresses_log</code></td>
+</tr>
+<tr>
+<td><code>analytics_not_home</code></td>
+<td>Every not-home address, marked <code>maxed_out</code> or <code>retrying</code> against <code>max_tries</code></td>
+</tr>
+<tr>
+<td><code>analytics_user_audit</code></td>
+<td>Each account with <code>last_login</code>, days inactive, disabled and verified flags, role count and its congregations</td>
+</tr>
+</tbody>
+</table>
+<h2 id="business-rules">Business rules<a class="headerlink" href="#business-rules" title="Permanent link">¶</a></h2>
+<h3 id="progress">Progress<a class="headerlink" href="#progress" title="Permanent link">¶</a></h3>
+<p>Only addresses with at least one countable option count. <code>do_not_call</code> and <code>invalid</code>
+addresses leave the count entirely.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>total     = done + not_done + not_home_at_limit + not_home_under_limit
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>completed = done + not_home_at_limit
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>progress  = round(completed / total * 100)
+</code></pre></div>
+<ul>
+<li><code>not_home_at_limit</code> means <code>not_home_tries &gt;= max_tries</code>. These count as completed.</li>
+<li>When <code>max_tries</code> is zero or less, no not-home address ever counts as completed.</li>
+<li>Rounding is to the nearest whole number, so 199 of 200 shows 100%.</li>
+</ul>
+<p>Territory progress comes from the maps, never from a fresh address scan:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>territory.progress = round(SUM(maps.aggregates.completed) / SUM(maps.aggregates.total) * 100)
+</code></pre></div>
+<p>A map with no countable addresses adds 0 of 0 and does not pull the figure down.</p>
+<p>Progress is recounted by a hook as writes land; there is no aggregate cron. A bulk
+operation sets <code>bulk_reset:&lt;mapID&gt;</code> in the app store so the per-address hook skips,
+then recounts once.</p>
+<h3 id="resets">Resets<a class="headerlink" href="#resets" title="Permanent link">¶</a></h3>
+<p>A map or territory reset sets <code>done</code> and <code>not_home</code> addresses back to <code>not_done</code>.
+<code>do_not_call</code> and <code>invalid</code> stay as they are.</p>
+<h3 id="territory-rounds-s-13">Territory rounds (S-13)<a class="headerlink" href="#territory-rounds-s-13" title="Permanent link">¶</a></h3>
+<p>A round starts when a territory is created or reset, or when a map is reset after the
+previous round completed. It completes once all of these hold:</p>
+<ul>
+<li>territory progress is at or above <code>completion_threshold</code>;</li>
+<li>every map with countable addresses was reset in this round, or created after it started;</li>
+<li>some address was worked since the round started.</li>
+</ul>
+<p>The completion is dated by the last work in the round. Each event goes to
+<code>territories_log</code>.</p>
+<h3 id="sequences">Sequences<a class="headerlink" href="#sequences" title="Permanent link">¶</a></h3>
+<p>Two unrelated fields share the name:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Scope</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addresses.sequence</code></td>
+<td>Per map</td>
+<td>Column order of the grid; one value per <code>code</code>, shared across floors</td>
+</tr>
+<tr>
+<td><code>maps.sequence</code></td>
+<td>Per territory</td>
+<td>Order of maps in the territory list</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>New codes get the current highest sequence plus one.</li>
+<li><code>/maps/sequence</code> needs every map id in the territory and renumbers them 1 to N.</li>
+<li><code>/map/codes/update</code> needs a complete, duplicate-free order.</li>
+<li>Gaps are fine; collisions are not. Two codes with the same sequence put one unit under its neighbour's column, and the Excel report drops one of them.</li>
+</ul>
+<p>The <code>fix-sequences</code> command repairs old collisions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>./main<span class="w"> </span>fix-sequences<span class="w"> </span><span class="o">[</span>--apply<span class="o">]</span><span class="w"> </span><span class="o">[</span>--include-unclear<span class="o">]</span><span class="w"> </span><span class="o">[</span>--map<span class="w"> </span>&lt;id&gt;<span class="o">]</span>
+</code></pre></div>
+<p>It is a dry run unless you pass <code>--apply</code>. It writes with raw SQL, so it fires no
+realtime events and does not change <code>updated</code> or <code>updated_by</code>.</p>
+<h3 id="floors-and-codes">Floors and codes<a class="headerlink" href="#floors-and-codes" title="Permanent link">¶</a></h3>
+<ul>
+<li>Adding a floor copies the codes of the current top or bottom floor.</li>
+<li>Removing the last floor, or deleting the last code, is refused.</li>
+</ul>
+<h2 id="relationships-and-cascades">Relationships and cascades<a class="headerlink" href="#relationships-and-cascades" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Relationship</th>
+<th>On delete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Congregation → territories, maps, addresses, options, roles, groups, assignments, messages</td>
+<td>Cascade</td>
+</tr>
+<tr>
+<td>Territory → maps, addresses</td>
+<td>Cascade</td>
+</tr>
+<tr>
+<td>Map → addresses, assignments, messages</td>
+<td>Cascade</td>
+</tr>
+<tr>
+<td>Address → address_options</td>
+<td>Cascade</td>
+</tr>
+<tr>
+<td>User → roles</td>
+<td>Cascade</td>
+</tr>
+<tr>
+<td>User → assignments (<code>user</code>, <code>assignees</code>)</td>
+<td>No cascade; the link stays</td>
+</tr>
+<tr>
+<td>Option → address_options</td>
+<td>No cascade; <code>/options/update</code> moves addresses to the default option</td>
+</tr>
+<tr>
+<td>Any record → audit logs</td>
+<td>No cascade; log rows stay</td>
+</tr>
+</tbody>
+</table>
+<p>Deleting a territory through <code>/territory/delete</code> removes its maps and addresses with
+raw SQL, so publishers working those maps get no flood of realtime events.</p>
+<h2 id="indexes">Indexes<a class="headerlink" href="#indexes" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Indexes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td><code>email</code> (unique, non-empty only), <code>tokenKey</code> (unique)</td>
+</tr>
+<tr>
+<td><code>territories</code></td>
+<td><code>(congregation, code)</code></td>
+</tr>
+<tr>
+<td><code>maps</code></td>
+<td><code>(territory, code)</code>, <code>(territory, sequence)</code>, <code>(congregation)</code></td>
+</tr>
+<tr>
+<td><code>addresses</code></td>
+<td><code>(code, map)</code>, <code>(floor, map)</code>, <code>(map, status)</code>, <code>(territory, status)</code>, <code>(source, created)</code></td>
+</tr>
+<tr>
+<td><code>address_options</code></td>
+<td><code>(address, option, map)</code> unique, <code>(map)</code></td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>(congregation, sequence)</code>, <code>(congregation, is_default)</code></td>
+</tr>
+<tr>
+<td><code>assignments</code></td>
+<td><code>(expiry_date)</code>, <code>(user, created)</code>, <code>(map, expiry_date)</code></td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td><code>(map, pinned, created)</code>, <code>(map, type, pinned)</code>, <code>(map, type, read)</code></td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td><code>(congregation, role)</code>, <code>(user, congregation, role)</code></td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td><code>(congregation, name)</code> unique</td>
+</tr>
+<tr>
+<td><code>addresses_log</code></td>
+<td><code>(territory, created)</code>, <code>(map, created)</code>, <code>(congregation, created)</code></td>
+</tr>
+<tr>
+<td><code>assignments_log</code></td>
+<td><code>(map, created)</code>, <code>(user, created)</code></td>
+</tr>
+<tr>
+<td><code>roles_log</code></td>
+<td><code>(congregation, created)</code>, <code>(user, created)</code></td>
+</tr>
+<tr>
+<td><code>territories_log</code></td>
+<td><code>(territory, created)</code>, <code>(congregation, created)</code></td>
+</tr>
+<tr>
+<td><code>assistant_conversations</code></td>
+<td><code>(congregation, user, last_question)</code></td>
+</tr>
+<tr>
+<td><code>assistant_questions</code></td>
+<td><code>(congregation, created)</code>, <code>(conversation, created)</code></td>
+</tr>
+<tr>
+<td><code>assistant_name_links</code></td>
+<td><code>(congregation, alias)</code> unique</td>
+</tr>
+</tbody>
+</table>
+<p><code>congregations</code> has none; it is always read by id.</p>
+<h2 id="migrations">Migrations<a class="headerlink" href="#migrations" title="Permanent link">¶</a></h2>
+<p><code>serve</code> applies pending migrations on every start, in every environment. Automigrate,
+which writes migration files from dashboard edits, runs only under <code>go run</code>.</p>
+<p>PocketBase runs migrations in filename order, and digits sort before letters, so the
+<code>initial_*.go</code> files run <strong>after</strong> the numbered ones.</p>
+<table>
+<thead>
+<tr>
+<th>Migration</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1790062397_collections_snapshot.go</code></td>
+<td>The base schema: 23 collections, imported with <code>deleteMissing</code></td>
+</tr>
+<tr>
+<td><code>1790200000_basic_territory_view_rule.go</code></td>
+<td>Territory view rule back to "signed in"; scope moved to hooks</td>
+</tr>
+<tr>
+<td><code>1790663116_roles_require_user_congregation.go</code></td>
+<td>Deletes roles missing a user or congregation, then makes both required</td>
+</tr>
+<tr>
+<td><code>1791882773_territory_rounds.go</code></td>
+<td>Adds <code>territories_log</code>, the round fields and <code>completion_threshold</code>; backfills completed territories</td>
+</tr>
+<tr>
+<td><code>1793580309_addresses_log_tries.go</code></td>
+<td>Adds <code>old_tries</code> and <code>new_tries</code> to <code>addresses_log</code></td>
+</tr>
+<tr>
+<td><code>1793628820_log_user_emails.go</code></td>
+<td>Adds <code>*_email</code> copies to the audit logs</td>
+</tr>
+<tr>
+<td><code>1793976436</code> to <code>1793976439</code></td>
+<td>Assistant question log, conversations, rate limits, the <code>disabled = false</code> auth rule, and stored answer detail</td>
+</tr>
+<tr>
+<td><code>1794799632_publisher_role.go</code></td>
+<td>Adds the <code>publisher</code> role and <code>assignments.assignees</code></td>
+</tr>
+<tr>
+<td><code>1794900000</code>, <code>1795300000</code></td>
+<td>Link email setting, ending as the opt-in <code>users.assignment_emails</code></td>
+</tr>
+<tr>
+<td><code>1795000000_assistant_name_links.go</code></td>
+<td>Adds <code>assistant_name_links</code></td>
+</tr>
+<tr>
+<td><code>1795100000_users_sign_in_length.go</code></td>
+<td>Sign-in length 30 days (keeps a longer value set in the dashboard)</td>
+</tr>
+<tr>
+<td><code>1795400000_groups.go</code></td>
+<td>Adds <code>groups</code></td>
+</tr>
+<tr>
+<td><code>1796100000_user_search_rate_limit.go</code></td>
+<td>Rate limit for <code>/user/search</code></td>
+</tr>
+<tr>
+<td><code>1796200000_trim_user_names.go</code></td>
+<td>Trims extra spaces in existing names</td>
+</tr>
+<tr>
+<td><code>1796300000_close_users_list.go</code></td>
+<td>Users list becomes superuser-only</td>
+</tr>
+<tr>
+<td><code>1796400000_hide_user_lifecycle_fields.go</code></td>
+<td>Hides <code>last_login</code> and the lifecycle dates</td>
+</tr>
+<tr>
+<td><code>initial_admin_usr.go</code></td>
+<td>Creates the first superuser from <code>PB_ADMIN_EMAIL</code> and <code>PB_ADMIN_PASSWORD</code></td>
+</tr>
+<tr>
+<td><code>initial_google_oauth.go</code></td>
+<td>Adds Google OAuth2 when <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> are set</td>
+</tr>
+<tr>
+<td><code>initial_origins.go</code></td>
+<td>Adds <code>origin</code> and <code>timezone</code> if missing</td>
+</tr>
+<tr>
+<td><code>initial_settings.go</code></td>
+<td>App name and URL, SMTP, batch API and rate-limit rules from the environment</td>
+</tr>
+<tr>
+<td><code>initial_user_auth.go</code></td>
+<td>Sets OTP and MFA from <code>PB_OTP_ENABLED</code> and <code>PB_MFA_ENABLED</code></td>
+</tr>
+</tbody>
+</table>
+<p>Test seed data lives in <code>initial_test_data.go</code>, behind the <code>testdata</code> build tag, so it
+never reaches a production build.</p>
+<p>Environment variables read inside a migration take effect on the <strong>first</strong> run
+against a database only. Changing them later does nothing; change the setting in the
+PocketBase dashboard instead.</p>
+<p>New migrations are named <code>&lt;unix-timestamp&gt;_description.go</code> and must be safe to run
+while the previous container is still serving.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">¶</a></h2>
+<ul>
+<li><a href="../architecture/">Architecture</a> - How the parts fit together</li>
+<li><a href="../backend-setup/">Backend Setup</a> - Configure the backend</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 Ministry Mapper Team · <a href="/privacy-policy/">Privacy Policy</a> · <a href="/terms-of-service/">Terms of Service</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/rimorin/ministry-mapper-v2" target="_blank" rel="noopener" title="Frontend Repository" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M64 32C28.7 32 0 60.7 0 96v256c0 35.3 28.7 64 64 64h144l-16 48h-72c-13.3 0-24 10.7-24 24s10.7 24 24 24h272c13.3 0 24-10.7 24-24s-10.7-24-24-24h-72l-16-48h144c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64zm32 64h320c17.7 0 32 14.3 32 32v160c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128c0-17.7 14.3-32 32-32"></path></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/rimorin/ministry-mapper-be" target="_blank" rel="noopener" title="Backend Repository" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M64 32C28.7 32 0 60.7 0 96v64c0 35.3 28.7 64 64 64h320c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48m56 24a24 24 0 1 1 48 0 24 24 0 1 1-48 0M64 288c-35.3 0-64 28.7-64 64v64c0 35.3 28.7 64 64 64h320c35.3 0 64-28.7 64-64v-64c0-35.3-28.7-64-64-64zm216 72a24 24 0 1 1 0 48 24 24 0 1 1 0-48m56 24a24 24 0 1 1 48 0 24 24 0 1 1-48 0"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.footer", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img) {
+            const imageSrc = img.dataset.src || img.src;
+            if (imageSrc) {
+                element.setAttribute('href', imageSrc);
+            } else {
+                console.log('No img element with src or data-src attribute found');
+            }
+        } else {
+            console.log('No img element found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
