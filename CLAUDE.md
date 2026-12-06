@@ -5,7 +5,7 @@ User and technical docs for Ministry Mapper, live at **doc.ministry-mapper.com**
 ## Publishing
 
 - `mkdocs/bin/mkdocs build --strict` must pass (`mkdocs/` is a venv; `site/` is not committed).
-- Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the run and check the live page.
+- Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the run and check the live page with `curl` (the site caches for 10 minutes, so a browser can show the old version).
 - CI pins `mkdocs-material~=9.8` and `mkdocs-glightbox~=0.5` (tap to zoom on images); keep the local venv on the same versions. Material is in maintenance mode until 5 May 2027, and Zensical (same team, reads `mkdocs.yml`, has glightbox built in) is its successor. Plan that move before then; add no other plugins in the meantime.
 
 ## Requirements
@@ -17,7 +17,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - Describe production (`origin/master` of both app repos). Features behind the per-congregation `enable-publisher-role` flag get a note that they are switched on per congregation. The Mapper Assistant (`enable-admin-assistant`) is on for every congregation, so it gets no such note.
 
 **Simple**
-- Short sentences (about 20 words at most), everyday words, active voice, "you". Explain a term the first time, or don't use it. Technical names belong on the technical pages only.
+- Short sentences (about 20 words at most), everyday words, active voice, "you". Explain a term the first time, or link to [Key terms](docs/user-guide/terms.md), which defines each app word once; a new term goes there, not on every page. Technical names belong on the technical pages only.
 - Lead with the answer or the action. One idea per paragraph, three sentences at most.
 
 **Easy to follow**
