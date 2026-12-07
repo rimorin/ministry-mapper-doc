@@ -5,7 +5,7 @@ User and technical docs for Ministry Mapper, live at **doc.ministry-mapper.com**
 ## Publishing
 
 - `mkdocs/bin/mkdocs build --strict` must pass (`mkdocs/` is a venv; `site/` is not committed).
-- Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the run and check the live page with `curl` (the site caches for 10 minutes, so a browser can show the old version).
+- Pushing to `main` publishes at once: the `ci` workflow runs `mkdocs gh-deploy`. Commit straight to `main` with a `docs:` message, then `gh run watch` the `ci` run, wait for the "pages build and deployment" run it starts, and check the live page with `curl "<url>?v=$RANDOM"`: the site caches for 10 minutes, so a plain request or a browser can show the old version.
 - CI pins `mkdocs-material~=9.8` and `mkdocs-glightbox~=0.5` (tap to zoom on images); keep the local venv on the same versions. Material is in maintenance mode until 5 May 2027, and Zensical (same team, reads `mkdocs.yml`, has glightbox built in) is its successor. Plan that move before then; add no other plugins in the meantime.
 
 ## Requirements
@@ -14,6 +14,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 
 **Accurate**
 - Check every claim against the app code; take UI labels from `src/i18n/locales/en/translation.json` in the front end and write them in bold exactly as on screen. Leave out what you cannot verify.
+- The Mapper Assistant page follows the backend's `internal/assistant/`: `guide.go` (`toolGuides`, every request type with examples), `policy.go` (`toolRoles`, the lowest role for each) and the limits in `guideNote`. Every request type gets an example or a mention under the lowest role that has it; a new one joins an existing group, or a summary line, rather than adding a section.
 - Describe production (`origin/master` of both app repos). Features behind the per-congregation `enable-publisher-role` flag get a note that they are switched on per congregation. The Mapper Assistant (`enable-admin-assistant`) is on for every congregation, so it gets no such note.
 
 **Simple**
@@ -41,10 +42,10 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - The home page stays one quiet column: title, one line, two buttons, four links, a note. No screenshots on it.
 - Diagrams are SVGs in `docs/assets/diagrams/`, drawn in the same greys by `tools/diagrams.py` (edit it and run `python3 tools/diagrams.py`; never hand-edit the SVGs), with a light and a dark file shown through `#only-light` and `#only-dark`. Use a diagram, not a text drawing in a code block, for anything with boxes and arrows.
 - Busy screens get small numbered markers that match a numbered list under the screenshot; the `update-docs` skill draws them.
-- `extra.css` frames every screenshot; phone shots take `{ width="320" }`. No inline styles, and no raw HTML outside the home page.
+- `extra.css` frames every screenshot; phone shots take `{ width="320" }` and assistant panel crops `{ width="360" }`. No inline styles, and no raw HTML outside the home page.
 - Check any change to the look in light, dark and at phone width before pushing.
 
 **Safe**
-- Never put server IPs, tokens or env values in the docs: the repos are public. Screenshots show only the made-up "Riverside" congregation, never real data.
+- Never put server IPs, tokens or env values in the docs: the repos are public. Screenshots and examples show only the made-up "Riverside" congregation (T01, 101 Garden Avenue, Sarah Wong and the other demo members), never real data.
 - The privacy policy and terms get factual corrections only; name each one to the user.
 - Grep the other pages for anchors into a page you restructure.
