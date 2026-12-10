@@ -32,6 +32,8 @@ Drag rows to change their order in the picker. Tap **New Option** to add one, th
 
 Open the sidebar and tap **Messages**. It lists each map with messages from publishers and conductors that no administrator has read yet, with a count beside it.
 
+![The Messages inbox, one row per map](../assets/screenshots/messages_inbox.png)
+
 Tap a map to open its messages, which marks them read. When nothing is unread, you see **All caught up**.
 
 In a map's **Messages**, administrators can:
