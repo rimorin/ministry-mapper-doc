@@ -9,6 +9,7 @@ Tap the share link your conductor sent you. The map opens straight away, with no
 ![A street of houses on a phone](../assets/screenshots/publisher_assignment_screen.png){ width="320" }
 
 - The map's name is at the top, with a countdown such as **Expires 23h 58m**.
+- **Instructions** from an administrator, if any, sit under the name. Read them before you start.
 - **Progress** at the bottom shows how much of the map is done.
 - The bottom bar holds **Messages**, **Map View** (streets of houses only), **Filter**, **Next** (near the end), **Directions** and **More**.
 
@@ -49,7 +50,7 @@ Tap an address. Pick a status, fill in the details, and tap **Save**.
 | **DNC** | The householder asked not to be called. Pick the date. |
 | **Invalid** | The address does not exist or cannot be worked. |
 
-Everyone on the same map sees your change within seconds. The dialog shows who last changed the address and when. **Read Only** members can open an address but cannot save.
+Everyone on the same map sees your change within seconds. An address someone else just changed glows briefly in its new status colour. The dialog shows who last changed the address and how long ago; tap that line for the exact date and time. **Read Only** members can open an address but cannot save.
 
 ### Not home and the number of tries
 
@@ -95,8 +96,6 @@ Tap **Filter** and pick statuses under **Status**, or household types under **Ho
 
 ![Filter addresses](../assets/screenshots/map_filter.png){ width="320" }
 
-Use it to focus on one group, such as Not Home addresses or one language.
-
 ## Jump to the next address
 
 Near the end of a map, the few addresses left are spread out. A **Next** button then appears in the bottom bar: once the map is 90% done, or straight away when a filter is on.
@@ -127,8 +126,9 @@ Tap **Messages** to read and send notes about the whole map, such as "Block B li
 
 ![Messages on a map](../assets/screenshots/publisher_messages.png){ width="320" }
 
-- Administrators read every message. Once they have read yours, it shows **Read**.
-- Administrators can pin an instruction to a map. It is marked **Pinned**, and the **Messages** button is highlighted until you open it. Read it before you start.
+- **Instructions** an administrator pinned sit at the top. On the map, the newest two show above the addresses, with a line such as **+2 more** for the rest. Tap them to open **Messages**.
+- A dot on the **Messages** button means a conductor or administrator wrote since you last looked.
+- Once an administrator reads your message, it shows **Seen**.
 
 Use **Messages** for the map, and **Notes** for one address.
 
@@ -144,12 +144,10 @@ Ministry Mapper keeps working in lifts, basements and places with poor coverage.
 
 - When you tap **Save**, the change is stored on your phone first and the map updates at once. The phone sends it to the server when the connection is ready.
 - A 📤 badge at the top shows how many changes are still waiting. A red dot marks each address not yet sent. Both go away once everything is sent.
-- A map you opened before can still be read from your phone.
+- A link you opened before on this phone opens without signal too. If the map takes more than a few seconds, you see the addresses and instructions saved last time. The live map replaces them when it arrives.
+- [My Maps](my-maps.md) keeps its last list, so you can open your maps without signal.
 
-Offline, **Messages**, **Directions**, **Map View** and changing the language are greyed out, because they need the server. Recording visits, **Filter**, **Next** and **Theme** still work.
-
-!!! note
-    Smart Sync covers address updates only. Creating territories, giving out maps and other admin work need a live connection.
+Offline, **Messages**, **Directions**, **Map View** and changing the language are greyed out, because they need the server. Recording visits, **Filter**, **Next** and **Theme** still work. Admin work, such as giving out maps, needs a live connection.
 
 ## When a link ends
 

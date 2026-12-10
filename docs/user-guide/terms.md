@@ -26,7 +26,7 @@ A congregation holds territories, a territory holds maps, and a map holds addres
 - **Countable**: a household type that counts toward progress. Addresses of a type that is not ticked are left out.
 - **Progress**: how much of a map or territory is done, as a percentage.
 - **Notes**: a few words about one property, such as "Gate locked". Never write names.
-- **Messages**: notes about a whole map, seen by everyone on it. An administrator can pin a message as an **instruction**.
+- **Messages**: notes about a whole map, seen by everyone on it. An administrator can pin a message as an **instruction**, which shows at the top of the map.
 
 ### How progress is counted
 

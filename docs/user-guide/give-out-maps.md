@@ -6,7 +6,7 @@ Conductors and administrators work from the admin screens. Everything here is op
 
 ![Admin screen on a computer](../assets/screenshots/admin_dashboard.png)
 
-1. **Sidebar** (left): **Workspace** shows the open territory with its progress, **My Maps** and **Mapper Assistant**. Administrators also see the **Territory** and **Congregation** menus. Your name, **Updates**, **Theme** and **Language** are at the bottom.
+1. **Sidebar** (left): **Workspace** shows the open territory with its progress, **My Maps** and **Mapper Assistant**. Administrators also see **Messages** and the **Territory** and **Congregation** menus. Your name, **Updates**, **Theme** and **Language** are at the bottom.
 2. **Header**: the territory name, list or map view, sort, **Quick Link**, and **New Map** for administrators.
 3. **Map rows**: each map shows its name, **Not Done** and **Not Home** counts and a progress badge, with a row of buttons under it.
 
@@ -98,7 +98,7 @@ If a name you type under **People without an account** matches an account, the a
 
 ![Map link is ready](../assets/screenshots/map_link_ready.png)
 
-Tap **Share** to send the link through your phone's share sheet, such as WhatsApp. If your browser cannot share, the link is copied for you to paste. Members you picked get the map under **My Maps**, and an email if they turned that on.
+Tap **Share** to send the link through your phone's share sheet, such as WhatsApp. If your browser cannot share, the link is copied for you to paste. Members you picked get the map under **My Maps**, with a notification or an email if they turned those on.
 
 ## See who holds a map
 
@@ -122,8 +122,8 @@ When a map has active links, a number appears beside **Assign** (and **Personal*
 
 ## Messages
 
-Tap **Messages** on a map to read what publishers wrote and to reply. On a computer, press ⌘ Return (Ctrl Enter on Windows) to send.
+Tap **Messages** on a map to read what publishers wrote and to reply. On a computer, press Enter to send.
 
 ![Messages on a map](../assets/screenshots/admin_conductor_messages.png)
 
-Administrators see a count of unread messages beside the button. See [Messages and instructions](congregation-settings.md#messages-and-instructions).
+Administrators see a count of unread messages beside the button, and opening the messages marks them read. See [Messages and instructions](congregation-settings.md#messages-and-instructions).

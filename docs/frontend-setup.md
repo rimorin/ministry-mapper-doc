@@ -31,8 +31,6 @@ cd ministry-mapper-v2
 npm install
 ```
 
-`npm install` also sets up the Husky git hooks.
-
 ### 2. Create your `.env`
 
 ```bash
@@ -75,8 +73,6 @@ The app opens at `http://localhost:3000`. If port 3000 is taken, Vite picks the 
 | `npm run lint` / `npm run lint:fix` | Oxlint on `src`, optionally with fixes |
 | `npm run format` / `npm run format:fix` | Oxfmt check on `src`, or rewrite the files |
 | `npm run brand` | Rebuilds the logo and icons (see [Logo and Icons](#logo-and-icons)) |
-
-There is no `dev` or `preview` script: use `npm start` and `npm run serve`.
 
 ## Environment variables
 
@@ -216,7 +212,7 @@ npx wrangler login     # once; the upload needs a Cloudflare sign-in
 npm run brand -- path/to/new-logo.svg
 ```
 
-Run `npm run brand` with no file to rebuild from the current logo. The script (`scripts/brand.mjs`) checks the SVG, builds the favicon and the phone and desktop icons, uploads them to a new fingerprinted folder in the project's Cloudflare R2 bucket, and writes that folder into `brand/release.json`, `index.html` and `public/site.webmanifest`. It also writes `brand/google-oauth-logo-120x120.png`, which you upload by hand in Google Cloud for the "Sign in with Google" screen.
+Run `npm run brand` with no file to rebuild from the current logo. The script (`scripts/brand.mjs`) checks the SVG, builds the favicon, the phone and desktop icons, the link preview image and the notification badge, uploads them to a new fingerprinted folder in the project's Cloudflare R2 bucket, and writes that folder into `brand/release.json`, `index.html`, `public/site.webmanifest` and `public/push-sw.js`. It also writes `brand/google-oauth-logo-120x120.png`, which you upload by hand in Google Cloud for the "Sign in with Google" screen.
 
 Don't do these steps by hand. The bucket and asset host are fixed in `scripts/brand.mjs` and `src/utils/constants.ts`, so a fork must point them at its own storage. Never overwrite or delete a published folder: phones on older builds keep asking for it. After running it, run the tests (`src/utils/brand.test.ts` checks the files agree), look at the logo in `npm start`, and commit.
 
@@ -260,6 +256,10 @@ To add a language, add its `translation.json` with every key from English, add i
 ### Publisher accounts or the Mapper Assistant are missing
 
 Both sit behind LaunchDarkly flags (see [Feature Flags](#feature-flags)). Without LaunchDarkly they stay off. The assistant also needs the backend's `OPENAI_API_KEY`.
+
+### Phone notifications are not offered
+
+The app asks the backend for its push key and hides the notification switch when there is none. Set `VAPID_PRIVATE_KEY` on the backend. On an iPhone, notifications work only from the Home Screen app.
 
 ### Installed app stays on an old version
 

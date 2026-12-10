@@ -66,6 +66,7 @@ LITESTREAM_ACCESS_KEY_ID=
 LITESTREAM_SECRET_ACCESS_KEY=
 
 # Optional
+VAPID_PRIVATE_KEY=        # push notifications; see below
 SENTRY_DSN=
 LAUNCHDARKLY_SDK_KEY=
 LAUNCHDARKLY_CONTEXT_KEY=production
@@ -115,7 +116,7 @@ Put the two Litestream keys in a `.env` file next to the compose file, then writ
 docker compose up -d --build
 ```
 
-The first build needs about 1.8 GB of memory. On a smaller server, add swap first.
+For push notifications, run `docker compose exec backend ./main vapid-keys` once the backend is up. Put the line it prints in `backend.env`, then run `docker compose up -d backend`. Never change the key afterwards: every device would have to turn notifications on again.
 
 ### Put it behind HTTPS
 
@@ -310,7 +311,7 @@ If you add a Content Security Policy, allow your backend origin, `*.geoapify.com
 
 ## 5. Check it works
 
-1. `curl https://api.example.com/api/db-health` returns 200. Point an uptime monitor at it.
+1. `curl https://api.example.com/api/health` returns 200. Point an uptime monitor at it. A daily job checks the database itself and reports damage to Sentry; see [Monitoring](backend-setup.md#monitoring).
 2. Open `https://app.example.com`, sign up, and confirm the verification email arrives.
 3. A new instance has no congregations. In the dashboard, create a `congregations` record, then a `roles` record that links your user to it with the role `administrator`.
 4. Sign in to the app. Add the congregation's household options before creating maps; new addresses take the default option.
@@ -367,7 +368,7 @@ When you self-host, you are the data controller. Publish your own privacy policy
 - Your S3 storage provider: backups
 - Google and Apple: sign-in, if enabled
 - Sentry, LaunchDarkly, Umami: if enabled
-- OpenAI: if enabled. Summaries send message, note and instruction text; the assistant sends questions, looked-up data with names replaced by tokens, and attachments.
+- OpenAI: if enabled. The message digest summary sends message text; the assistant sends questions, looked-up data with names replaced by tokens, and attachments.
 - Your hosting provider
 
 State the retention rules the backend applies on its own: an account with no role is disabled after 7 days and deleted after 37; an account with no sign-in for 183 days is disabled, never deleted; assistant questions are deleted after 90 days.

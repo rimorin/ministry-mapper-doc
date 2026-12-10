@@ -62,7 +62,8 @@ Publisher accounts let a conductor give a map to a member's account instead of s
 
 - A **publisher** signs in and sees **My Maps**: every map given to their account, which appears by itself. They see nothing else.
 - Staff (read-only, conductors and administrators) also get **My Maps** in the sidebar for maps given to them.
-- One map can be given to several people at once. The person receives an email, and the map leaves My Maps when the conductor takes it back or it expires.
+- One map can be given to several people at once. The map leaves My Maps when the conductor takes it back or it expires.
+- To hear about a new map, switch on **Email me when I am given a map** in your profile, or tap **Turn on** on My Maps for phone notifications. On an iPhone, notifications need the app on your Home Screen.
 
 ### What are People and member groups?
 
@@ -72,14 +73,12 @@ Groups are your own labels, such as field service groups, a language group or vi
 
 ### What is the Mapper Assistant?
 
-The Mapper Assistant lets staff ask about their territories in their own words, for example "Which territories have not been worked for months?" or "Which maps are nearest me?". Administrators can also ask for changes, such as creating a territory and its maps, adding maps from a file or a photo, or giving someone access.
+The Mapper Assistant lets staff ask about their territories in their own words, for example "Which territories have not been worked for months?" or "Which maps are nearest me?". Administrators can also ask for changes, such as creating a territory and its maps, adding maps from a file or a photo, or giving someone access. There is a daily question limit.
 
 - **Nothing changes until you confirm.** A change shows as a card that you check and confirm first.
 - **Most changes can be undone** for a few minutes after you confirm.
 - **Names in your records are hidden from the AI.** It sees placeholders instead. Other names you type, or that appear in notes or photos, may still be sent.
 - **Answers can be wrong.** Each answer shows the data it used, so you can check it.
-
-There is a daily question limit.
 
 ### How do I find certain addresses on a map?
 
@@ -110,7 +109,7 @@ When someone records a call, everyone else on the same map sees it within moment
 
 Partly.
 
-- **Maps you have opened load from the device** when the network is down, with your unsent changes shown.
+- **Maps you have opened load from the device** when the signal is weak or gone, with your unsent changes shown. A share link also keeps its instructions and messages, and **My Maps** keeps its last list.
 - **Address updates are queued.** An update saved offline stays on the device and is sent when the connection returns. A counter shows how many are still waiting.
 - **Other actions need a connection**: creating territories or maps, giving out maps, managing people, changing settings, generating reports and using the assistant.
 - **The queue needs browser storage.** Where IndexedDB is blocked, such as Safari Private Browsing, updates go straight to the server and there is no offline queue.
@@ -135,7 +134,7 @@ Ministry Mapper stores home addresses, which data protection laws may cover. The
 
 ### What data does Ministry Mapper store?
 
-**Accounts**: name, email address, a hashed password, your role in each congregation, the member groups you are in, and your last sign-in time.
+**Accounts**: name, email address, a hashed password, your role in each congregation, the member groups you are in, your last sign-in time, and the push address of each device you turned notifications on for.
 
 **Territories**: territory and map names, addresses, household types, map and house locations, the status of each address and its not-home count, notes about properties, messages, who made each update and when, and the maps given out through links or to accounts.
 
@@ -145,10 +144,11 @@ Ministry Mapper stores home addresses, which data protection laws may cover. The
 
 **Sent to other services**:
 
-- OpenAI receives assistant questions and attached files, with known names replaced, and attached photos as they are. If email summaries are on, it also receives the text of messages, instructions and property notes.
+- OpenAI receives assistant questions and attached files, with known names replaced, and attached photos as they are. If the message digest summary is on, it also receives the text of unread messages from publishers and conductors. Reports and note emails do not use it.
 - MailerSend delivers emails such as digests, reports and notices.
 - Geoapify serves map tiles, address search and directions.
 - Sentry receives error reports, if set up.
+- Your browser's push service (Apple, Google, Mozilla or Microsoft) delivers phone notifications, encrypted, if you turn them on.
 
 See the [Privacy Policy](privacy-policy.md) for the full list.
 

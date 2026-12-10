@@ -7,15 +7,14 @@ The schema comes from one snapshot migration,
 `migrations/1790062397_collections_snapshot.go`, plus the follow-up migrations listed
 under [Migrations](#migrations).
 
-**28 collections in total:**
-
 | Kind | Collections |
 |------|-------------|
-| Core (11) | `congregations`, `territories`, `maps`, `addresses`, `address_options`, `options`, `assignments`, `messages`, `roles`, `groups`, `users` (auth) |
-| Audit logs (4) | `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
-| Assistant (3) | `assistant_conversations`, `assistant_questions`, `assistant_name_links` |
-| Analytics views (5) | `analytics_maps`, `analytics_territories`, `analytics_daily_status`, `analytics_not_home`, `analytics_user_audit` |
-| PocketBase system (5) | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
+| Core | `congregations`, `territories`, `maps`, `addresses`, `address_options`, `options`, `assignments`, `messages`, `roles`, `groups`, `users` (auth) |
+| Notifications | `push_subscriptions` |
+| Audit logs | `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
+| Assistant | `assistant_conversations`, `assistant_questions`, `assistant_name_links` |
+| Analytics views | `analytics_maps`, `analytics_territories`, `analytics_daily_status`, `analytics_not_home`, `analytics_user_audit` |
+| PocketBase system | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
 
 ## Entity relationships
 
@@ -41,16 +40,14 @@ A `publisher` role never counts as staff.
 | `address_options` | Staff, or a link for that map | Superuser only at the API. Written by `/address/*`, `/map/*` and `/options/update` |
 | `options` | Staff, or a link in that congregation | Superuser only at the API. Written by `/options/update` (administrator) |
 | `assignments` | Staff of that congregation, the link's creator and assignees, or the link itself | Create and delete: administrator or conductor. No update rule; assignees change through `/assignment/assignees` |
-| `messages` | Staff, or a link for that map (list only) | Create: staff or a link. Update and delete: administrator |
+| `messages` | Staff, or a link for that map (list only) | Create: staff or a link. Update (`read` and `pinned` only) and delete: administrator |
 | `roles` | Your own rows, or the roster of a congregation where you are staff | Administrator |
 | `groups` | Staff of that congregation | Administrator |
 | `users` | Your own record, or accounts sharing a congregation with you (view only). Listing is superuser-only; administrators use `/user/search` | Create: public sign-up or OAuth2. Update: yourself. Delete: superuser |
-| Logs, assistant, analytics | Superuser only | Server only |
+| `push_subscriptions`, logs, assistant, analytics | Superuser only | Server only |
 
-Most list rules also require a `fields` parameter. List filters are checked
-against the caller's scope, and the returned rows are pruned again after the query.
-When a request carries a `link-id`, only the link decides; it never falls back to the
-caller's role.
+Most list rules also require a `fields` parameter. The scope checks are in
+[How checks work](architecture.md#how-checks-work).
 
 ## Core collections
 
@@ -203,11 +200,14 @@ A share link. The record id **is** the link token.
 | `message` | text | |
 | `created_by` | text | Set by the server |
 | `type` | select | `publisher`, `conductor` or `administrator`, set by the server from who sent it |
-| `read` | bool | |
+| `read` | bool | Set when an administrator opens the map's messages |
 | `pinned` | bool | Pinned administrator instructions |
+| `notified` | bool | Hidden. Set by `processMessages` once the message was emailed |
 
-Only administrators can send a pinned message. A message sent through a link is
-always type `publisher`, unpinned and unread.
+- A message sent through a link is always type `publisher`, unpinned and unread.
+- Only `read` and `pinned` can change, and only an administrator's own message can be pinned.
+- Pinned administrator messages are instructions. The map page shows them live in an **Instructions** banner; they are not emailed.
+- Unread messages from publishers and conductors fill the administrators' inbox (`/messages/inbox`).
 
 ### roles
 
@@ -261,13 +261,20 @@ server can read or set them.
 - OAuth2: Google and Apple, set up per environment. The provider's `name` maps to `name`. An OAuth2 email matches an existing account regardless of case.
 - Auth rule `disabled = false`. Disabling an account also refreshes its token key, which cancels existing sessions.
 - Sign-in lasts 30 days.
-- Email OTP: 4 digits, 180 seconds. MFA: email OTP as a second factor, 30-minute window, skipped for OAuth2.
 - New-location sign-in alerts are on.
 
-The snapshot ships OTP and MFA turned on, but `initial_user_auth.go` runs after it and
-sets them from `PB_OTP_ENABLED` and `PB_MFA_ENABLED` (on only when exactly `true`).
-That happens on the first migration run only; after that, change them in the
-PocketBase dashboard.
+### push_subscriptions
+
+The phones each account turned notifications on for, written by `/push/*`.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `user` | relation | Required, cascade delete |
+| `endpoint` | text | Unique. An `https` address on a known push service (Apple, Google, Mozilla, Microsoft) |
+| `p256dh`, `auth` | text | The phone's encryption keys |
+
+An account keeps its 10 most recent phones. A phone saved again moves to the account
+that saved it, and one its push service no longer knows is deleted at the next send.
 
 ## Audit logs
 
@@ -282,8 +289,6 @@ job, since they have no `users` record.
 | `assignments_log` | A link is made (`assigned`), deleted (`unassigned`), expires (`expired`) or its assignees change (`reassigned`) | `assignment`, `congregation`, `map`, `user`, `assignees`, `assignee_emails`, `publisher`, `type`, `expiry_date`, `action`, `changed_by` |
 | `roles_log` | A role is `granted`, `changed` or `revoked` | `congregation`, `user`, `old_role`, `new_role`, `action`, `changed_by` |
 | `territories_log` | A territory is `reset`, has a `map_reset`, is `completed` or `deleted` | `congregation`, `territory` and `territory_code` (text), `action`, `details` (JSON), `changed_by` |
-
-`addresses_log` rows from before `old_tries` and `new_tries` existed hold 0 in both.
 
 ## Assistant collections
 
@@ -335,10 +340,7 @@ territory.progress = round(SUM(maps.aggregates.completed) / SUM(maps.aggregates.
 ```
 
 A map with no countable addresses adds 0 of 0 and does not pull the figure down.
-
-Progress is recounted by a hook as writes land; there is no aggregate cron. A bulk
-operation sets `bulk_reset:<mapID>` in the app store so the per-address hook skips,
-then recounts once.
+A hook recounts as writes land; see [Progress tracking](architecture.md#progress-tracking).
 
 ### Resets
 
@@ -393,13 +395,10 @@ realtime events and does not change `updated` or `updated_by`.
 | Territory → maps, addresses | Cascade |
 | Map → addresses, assignments, messages | Cascade |
 | Address → address_options | Cascade |
-| User → roles | Cascade |
+| User → roles, push_subscriptions | Cascade |
 | User → assignments (`user`, `assignees`) | No cascade; the link stays |
 | Option → address_options | No cascade; `/options/update` moves addresses to the default option |
 | Any record → audit logs | No cascade; log rows stay |
-
-Deleting a territory through `/territory/delete` removes its maps and addresses with
-raw SQL, so publishers working those maps get no flood of realtime events.
 
 ## Indexes
 
@@ -409,13 +408,14 @@ raw SQL, so publishers working those maps get no flood of realtime events.
 | `territories` | `(congregation, code)` |
 | `maps` | `(territory, code)`, `(territory, sequence)`, `(congregation)` |
 | `addresses` | `(code, map)`, `(floor, map)`, `(map, status)`, `(territory, status)`, `(source, created)` |
-| `address_options` | `(address, option, map)` unique, `(map)` |
+| `address_options` | `(address, option, map)` unique, `(map)`, `(option)` |
 | `options` | `(congregation, sequence)`, `(congregation, is_default)` |
 | `assignments` | `(expiry_date)`, `(user, created)`, `(map, expiry_date)` |
 | `messages` | `(map, pinned, created)`, `(map, type, pinned)`, `(map, type, read)` |
 | `roles` | `(congregation, role)`, `(user, congregation, role)` |
 | `groups` | `(congregation, name)` unique |
-| `addresses_log` | `(territory, created)`, `(map, created)`, `(congregation, created)` |
+| `push_subscriptions` | `(endpoint)` unique, `(user)` |
+| `addresses_log` | `(territory, created)`, `(map, created)`, `(congregation, created)`, `(address)` |
 | `assignments_log` | `(map, created)`, `(user, created)` |
 | `roles_log` | `(congregation, created)`, `(user, created)` |
 | `territories_log` | `(territory, created)`, `(congregation, created)` |
@@ -446,11 +446,14 @@ PocketBase runs migrations in filename order, and digits sort before letters, so
 | `1794900000`, `1795300000` | Link email setting, ending as the opt-in `users.assignment_emails` |
 | `1795000000_assistant_name_links.go` | Adds `assistant_name_links` |
 | `1795100000_users_sign_in_length.go` | Sign-in length 30 days (keeps a longer value set in the dashboard) |
+| `1795200000_push_subscriptions.go` | Adds `push_subscriptions` and the `/push/` rate limit |
 | `1795400000_groups.go` | Adds `groups` |
 | `1796100000_user_search_rate_limit.go` | Rate limit for `/user/search` |
 | `1796200000_trim_user_names.go` | Trims extra spaces in existing names |
 | `1796300000_close_users_list.go` | Users list becomes superuser-only |
 | `1796400000_hide_user_lifecycle_fields.go` | Hides `last_login` and the lifecycle dates |
+| `1796500000_message_notified.go` | Adds `messages.notified`; marks messages over an hour old as notified, so the first digest carries no backlog |
+| `1796700000_cascade_lookup_indexes.go` | Indexes `addresses_log.address` and `address_options.option`, which map and household type deletes look up |
 | `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` |
 | `initial_google_oauth.go` | Adds Google OAuth2 when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
 | `initial_origins.go` | Adds `origin` and `timezone` if missing |
@@ -463,9 +466,6 @@ never reaches a production build.
 Environment variables read inside a migration take effect on the **first** run
 against a database only. Changing them later does nothing; change the setting in the
 PocketBase dashboard instead.
-
-New migrations are named `<unix-timestamp>_description.go` and must be safe to run
-while the previous container is still serving.
 
 ## Next steps
 

@@ -22,7 +22,7 @@ Pick the part that fits what you do. Each page covers one job, step by step.
 
 - [Territories and maps](territories-and-maps.md): set up territories and the maps in them.
 - [People](people.md): add members, set their roles and sort them into groups.
-- [Congregation settings](congregation-settings.md): tries, link times, household types, instructions and reports.
+- [Congregation settings](congregation-settings.md): tries, link times, household types, messages, instructions and reports.
 - [Mapper Assistant](mapper-assistant.md): ask about your territories, or ask for changes.
 
 ## Help

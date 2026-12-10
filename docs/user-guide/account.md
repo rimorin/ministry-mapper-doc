@@ -45,7 +45,7 @@ Setting up a new congregation? Use the **Contact us** link on that page.
 
 On the admin screens, open the sidebar and tap your name under **Account**:
 
-- **Profile**: change your name, and turn **Email me when I am given a map** on or off.
+- **Profile**: change your name, and turn **Email me when I am given a map** on or off. Where you have **My Maps**, it also has **Notify me on this device when I'm given a map**. See [Get a notification for a new map](my-maps.md#get-a-notification-for-a-new-map).
 - **Assignments**: the share links you created (conductors and administrators).
 - **Change Password**: sends you an email with a reset link.
 - **Logout**.

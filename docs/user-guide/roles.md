@@ -6,7 +6,7 @@ An administrator gives each account a role in a congregation. One person can hol
 |---|---|
 | **Read Only** | See territories, maps and progress, get directions, filter, and read and post messages. Cannot change addresses. |
 | **Conductor** | Everything Read Only can do, plus record visits, add houses, give out maps with **Assign** and **Quick Link**, and see or delete active links. |
-| **Admin** (administrator) | Everything a Conductor can do, plus **Personal** links, territories and maps, each map's **Address** menu, congregation **Settings**, **Household Options**, **People**, **Generate Report**, and pinned instructions. |
+| **Admin** (administrator) | Everything a Conductor can do, plus **Personal** links, territories and maps, each map's **Address** menu, congregation **Settings**, **Household Options**, **People**, **Generate Report**, the **Messages** inbox and pinned instructions. |
 | **Publisher** | Sees and works only the maps given to their account, under **My Maps**. Never sees the admin screens. |
 
 **People without an account** work from a share link. Anyone with the link can open that one map and record visits until the link ends. They see nothing else.

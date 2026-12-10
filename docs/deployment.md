@@ -60,7 +60,7 @@ The [Self-hosting guide](self-hosting.md#4-frontend) has an nginx example that d
 | Google sign-in | "Continue with Google" | Recommended: the button always shows |
 | Apple sign-in | "Continue with Apple" | Optional: the button shows only when the backend offers it |
 | [LaunchDarkly](https://launchdarkly.com) | Feature flags | Optional, but the assistant and the publisher role need it |
-| [OpenAI](https://openai.com) | Report summaries and the admin assistant | Optional |
+| [OpenAI](https://openai.com) | The admin assistant and the message digest summary | Optional |
 | [Sentry](https://sentry.io) | Error tracking, backend and frontend | Optional |
 | [Umami](https://umami.is) | Privacy-friendly page analytics | Optional |
 

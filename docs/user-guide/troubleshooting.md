@@ -46,6 +46,10 @@ Tap **Reload** on the update message, or close the tab and open it again.
 
 Allow location for the site in your browser or phone settings, then try again.
 
+## "Notifications are blocked for this app"
+
+Allow notifications for Ministry Mapper in your phone or browser settings, then come back. On an iPhone or iPad, use the app from your Home Screen. See [Get a notification for a new map](my-maps.md#get-a-notification-for-a-new-map).
+
 ## Report a bug
 
 Open an issue on [GitHub](https://github.com/rimorin/ministry-mapper-v2/issues).

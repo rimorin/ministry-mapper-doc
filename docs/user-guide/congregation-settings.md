@@ -30,16 +30,22 @@ Drag rows to change their order in the picker. Tap **New Option** to add one, th
 
 ## Messages and instructions
 
+Open the sidebar and tap **Messages**. It lists each map with messages from publishers and conductors that no administrator has read yet, with a count beside it.
+
+Tap a map to open its messages, which marks them read. When nothing is unread, you see **All caught up**.
+
 In a map's **Messages**, administrators can:
 
-- **Mark as read** (tick) an unread message.
-- **Pin** one of their own messages. It becomes an instruction: marked **Pinned**, highlighted for publishers, and emailed to conductors and Read Only members within about half an hour.
-- **Delete** a message once it is read.
+- **Pin an instruction**: turn on **Pin as instruction** before you tap the send button, or tap the pin under an earlier message from an administrator. It shows at the top of the map straight away.
+- **Unpin**: tap the crossed-out pin beside an instruction to take it down.
+- **Delete** any message: tap the bin under it, then **Delete**. It is removed for everyone.
 
-Administrators also get an email summary of new messages about every 30 minutes, and the messages in it are marked read. New property notes, and houses added by publishers, come by email too.
+Administrators also get an email of messages not yet read in the app, about every 30 minutes. New property notes, and houses added by publishers, come by email too.
 
 ## Generate Report
 
 **Congregation** → **Generate Report** emails you an activity report for the past 30 days. Tap **Proceed**; it arrives shortly. Administrators also get a monthly report on the 1st of each month.
+
+The email shows the homes reached, the territories waiting longest for a visit, and anything that needs your decision. The full Excel workbook is attached.
 
 ![Generate Report](../assets/screenshots/generate_report.png)

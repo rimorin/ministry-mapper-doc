@@ -5,7 +5,7 @@ Source for [doc.ministry-mapper.com](https://doc.ministry-mapper.com), the guide
 - Frontend: [ministry-mapper-v2](https://github.com/rimorin/ministry-mapper-v2) (React)
 - Backend: [ministry-mapper-be](https://github.com/rimorin/ministry-mapper-be) (Go and PocketBase)
 
-The pages describe production, frontend v2.17.2 (December 2026). The screenshots come from that build with a made-up congregation, so they show no real people or addresses.
+The pages describe production, frontend v2.20.0 (December 2026). The screenshots come from that build with a made-up congregation, so they show no real people or addresses.
 
 ## Pages
 

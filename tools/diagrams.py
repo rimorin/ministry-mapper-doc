@@ -108,7 +108,7 @@ def system(c):
     rows = [
         ("PocketBase", "auth, records, realtime, admin dashboard"),
         ("Custom routes", "/map/* /territory/* /address/* /assistant/* ..."),
-        ("Hooks", "access scope, progress, audit logs, emails"),
+        ("Hooks", "access scope, progress, audit logs, notices"),
         ("Scheduler", "cron jobs, each behind a LaunchDarkly flag"),
         ("Assistant", "the Mapper Assistant, backed by OpenAI"),
     ]
@@ -124,7 +124,7 @@ def system(c):
     s.text(389.5, 381, "Cloudflare R2", 11, 600, c["text"], "middle")
     s.line((80, 413), (80, 446), arrow=True)
     s.rect(0.5, 448.5, 479, 70, fill="none", dash="4 3")
-    s.label(16, 472, "Called from the backend", "MailerSend (app email), SMTP (sign-in email),", "OpenAI, LaunchDarkly, Sentry")
+    s.label(16, 472, "Called from the backend", "MailerSend (app email), SMTP (sign-in email),", "OpenAI, LaunchDarkly, Sentry, web push services")
     return s
 
 
