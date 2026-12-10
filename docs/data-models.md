@@ -13,7 +13,7 @@ under [Migrations](#migrations).
 | Notifications | `push_subscriptions` |
 | Audit logs | `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
 | Assistant | `assistant_conversations`, `assistant_questions`, `assistant_name_links` |
-| Analytics views | `analytics_maps`, `analytics_territories`, `analytics_daily_status`, `analytics_not_home`, `analytics_user_audit` |
+| Analytics views | `analytics_maps`, `analytics_territories`, `analytics_not_home`, `analytics_user_audit` |
 | PocketBase system | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
 
 ## Entity relationships
@@ -62,6 +62,7 @@ Most list rules also require a `fields` parameter. The scope checks are in
 | `completion_threshold` | number | Integer 50–100. Progress at which a territory round counts as complete. Default 90 |
 | `origin` | select | Country code: `us`, `cn`, `in`, `mx`, `eg`, `sa`, `bd`, `br`, `id`, `jp`, `kr`, `sg`, `my` |
 | `timezone` | select | One of 20 IANA zones, from `America/New_York` to `Pacific/Auckland` |
+| `notes_sent_until` | date | Hidden. How far the notes digest has reached; the next run starts there, at most a day back |
 
 A change to `max_tries` recounts every map in the congregation. A change to
 `max_tries` or `completion_threshold` rechecks every territory's round. Any update
@@ -305,14 +306,13 @@ conversations 90 days after their last question.
 
 ## Analytics views
 
-Five read-only SQL views, superuser-only. They hold no rows of their own and feed the
+Four read-only SQL views, superuser-only. They hold no rows of their own and feed the
 monthly report.
 
 | View | What it shows |
 |------|---------------|
 | `analytics_maps` | Each map with its `aggregates` flattened into `done`, `not_done`, `not_home`, `dnc`, `invalid` columns, and its coordinates as `lat` and `lng` |
 | `analytics_territories` | Each territory with its congregation name, address count and a count per status |
-| `analytics_daily_status` | Status changes per day, congregation, territory and new status, from `addresses_log` |
 | `analytics_not_home` | Every not-home address, marked `maxed_out` or `retrying` against `max_tries` |
 | `analytics_user_audit` | Each account with `last_login`, days inactive, disabled and verified flags, role count and its congregations |
 
@@ -454,6 +454,8 @@ PocketBase runs migrations in filename order, and digits sort before letters, so
 | `1796400000_hide_user_lifecycle_fields.go` | Hides `last_login` and the lifecycle dates |
 | `1796500000_message_notified.go` | Adds `messages.notified`; marks messages over an hour old as notified, so the first digest carries no backlog |
 | `1796700000_cascade_lookup_indexes.go` | Indexes `addresses_log.address` and `address_options.option`, which map and household type deletes look up |
+| `1796800000_notes_sent_until.go` | Adds `congregations.notes_sent_until` for the notes digest |
+| `1796900000_drop_analytics_daily_status.go` | Drops the unused `analytics_daily_status` view |
 | `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` |
 | `initial_google_oauth.go` | Adds Google OAuth2 when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
 | `initial_origins.go` | Adds `origin` and `timezone` if missing |

@@ -339,7 +339,7 @@ These emails use no AI. Code writes every line from counted figures.
 - **What it shows.** Four figures (visits, homes reached, nobody home, do not call), a short summary, the territories waiting longest, and up to five items that need a decision. The Excel workbook is attached.
 - **How it counts.** Maps are recounted first. Figures come from `addresses_log`; a home counts once, and a change undone within 10 minutes is left out. Finished territories come from `territories_log`.
 - **Held figures.** If the log does not match the homes' current statuses, the email leaves out its figures, still attaches the workbook, and reports to Sentry.
-- **Notes.** Notes changed since the last run, word for word, grouped by map in unit order.
+- **Notes.** Notes changed since the congregation's last notes email (`notes_sent_until`, at most a day back), word for word, grouped by map in unit order. A failed send is retried on the next run.
 
 ## Push notifications
 
