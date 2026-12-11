@@ -31,7 +31,9 @@ Edit the territory's **Name** and **Code**.
 
 ### Change Boundary
 
-Draw or redraw the territory's outline. A territory without one does not show in the map view of **Select Territory**.
+Draw or redraw the territory's outline. Drag a point to move it, or tap **Redraw Boundary** to start again.
+
+Other territories show as dashed outlines, so the edges line up. A territory without an outline does not show in the map view of **Select Territory**.
 
 ### Change Sequence
 

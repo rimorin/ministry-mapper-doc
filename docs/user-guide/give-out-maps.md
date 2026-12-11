@@ -59,7 +59,7 @@ Your choice is kept on this device. Sorting works in list view.
 
 ## See maps on a map
 
-Tap the map icon in the header to see every map in the territory as a marker.
+Tap the map icon in the header to see every map in the territory as a marker, with its name below. Tap a marker to see its counts, then **Open** to go to that map in the list.
 
 ![Maps as markers](../assets/screenshots/admin_map_view_mode.png)
 

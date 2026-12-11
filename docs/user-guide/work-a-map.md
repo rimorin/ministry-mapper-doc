@@ -74,7 +74,7 @@ When you pick **DNC**, the **Date of DNC** is **Today**. Tap **Custom** to pick 
 On a street of houses, each house can have its own pin, so it shows in **Map View**.
 
 - Stand at the house and tap **Use my location**. Your phone asks for permission the first time.
-- Or tap **On map** and place the pin yourself.
+- Or tap **On map**, tap where the house is, then tap **Select**.
 
 A house without a pin shows **No pin set**. This works offline too: the phone finds your position by itself and sends the change when you are back online. Flats share one location for the whole block, so they have no pin.
 
@@ -108,9 +108,11 @@ On the admin screens, the same **Next** button sits at the end of each map's row
 
 ## Map View
 
-On a street of houses, tap **Map View** to see each house as a pin, and **List View** to go back. Each pin shows the house's status and household type. Tap a pin to record a visit.
+On a street of houses, tap **Map View** to see each house as a pin, and **List View** to go back. Each pin shows the house number, status and household type. Tap a pin to record a visit.
 
 ![Houses as pins in Map View](../assets/screenshots/single_story_map_view_mode.png){ width="320" }
+
+The map opens with every pin in view. After you move around, the button at the top right brings them all back.
 
 Houses with no pin do not appear on the map. A note at the bottom, such as "3 addresses need a pin", lists them. Tap it to open the first one and [save its location](#save-a-houses-location).
 
