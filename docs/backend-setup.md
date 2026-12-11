@@ -214,7 +214,7 @@ When a request carries a `link-id` header, the link decides access, even if the 
 
 ## Console commands
 
-The binary includes PocketBase's commands (`serve`, `superuser`, `migrate`) plus two of its own. Inside the container, run them with `docker exec ministry-mapper-be ./main <command>`; locally, with `go run . <command>`.
+The binary includes PocketBase's commands (`serve`, `superuser`, `migrate`) plus three of its own. Inside the container, run them with `docker exec ministry-mapper-be ./main <command>`; locally, with `go run . <command>`.
 
 `vapid-keys` prints a new `VAPID_PRIVATE_KEY=` line for push notifications. Run it once and keep the key; the public key is worked out from it.
 
@@ -225,6 +225,13 @@ The binary includes PocketBase's commands (`serve`, `superuser`, `migrate`) plus
 ```
 
 `fix-sequences` repairs maps where two address codes share a column `sequence`, or one code has two. Maps without a clear column direction are skipped unless you add `--include-unclear`.
+
+```bash
+./main clear-copied-pins             # dry run: count them per congregation
+./main clear-copied-pins --apply     # clear them
+```
+
+`clear-copied-pins` clears address pins that sit exactly on their own map's point. An older map picker saved these copies. The app already shows them as no pin, and running it again is safe.
 
 ## Migrations
 

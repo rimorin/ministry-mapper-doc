@@ -129,7 +129,7 @@ keys with `json_extract`. Renaming a key breaks both silently.
 | `notes` | text | |
 | `last_notes_updated`, `last_notes_updated_by` | date, text | Set by a hook when `notes` changes |
 | `dnc_time` | date | When marked do-not-call |
-| `coordinates` | JSON | `{"lat", "lng"}` or `null` |
+| `coordinates` | JSON | The unit's pin, `{"lat", "lng"}` or `null`. A pin exactly on its map's point counts as none |
 | `source` | select | How it was made: `app`, `admin`, `map_init`, `floor_copy` |
 | `created_by`, `updated_by` | text | Set by the server: the account's name, or the link's `publisher` name |
 

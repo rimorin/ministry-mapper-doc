@@ -24,7 +24,7 @@ PocketBase's own REST API at `/api/collections/{collection}/records`.
 | Database driver | `modernc.org/sqlite` | Pure Go, so the image builds with `CGO_ENABLED=0` |
 | Query builder | `pocketbase/dbx` | Raw SQL for aggregates and access checks |
 | Validation | ozzo-validation | |
-| CLI | Cobra | `serve`, `fix-sequences` and `vapid-keys` |
+| CLI | Cobra | `serve`, `fix-sequences`, `clear-copied-pins` and `vapid-keys` |
 | Error tracking | sentry-go | |
 | Email | mailersend-go | Digests, reports and notices |
 | Web push | Go standard library (`internal/push`) | No push library |
