@@ -65,6 +65,7 @@ nav:
           - Features: features.md
           - Sign in and your account: user-guide/account.md
           - Roles: user-guide/roles.md
+          - Publisher accounts and groups: user-guide/publishers-and-groups.md
       - Publishers:
           - Work a map: user-guide/work-a-map.md
           - My Maps: user-guide/my-maps.md

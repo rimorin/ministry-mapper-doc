@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 382" width="360" height="382" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>Groups are labels on members, and one person can be in two; in the member picker, a group chip shows only that group's people</title>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#71717a"/></marker></defs>
+<rect x="0.5" y="0.5" width="112" height="146" rx="10" fill="none" stroke="#d4d4d8"/>
+<text x="12.5" y="26" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Group 1</text>
+<rect x="8.5" y="38.5" width="96" height="26" rx="13" fill="#f4f4f5" stroke="none"/>
+<text x="18.5" y="55.5" font-size="11" font-weight="500" fill="#18181b" text-anchor="start">Sarah Wong</text>
+<rect x="8.5" y="72.5" width="96" height="26" rx="13" fill="#f4f4f5" stroke="none"/>
+<text x="18.5" y="89.5" font-size="11" font-weight="500" fill="#18181b" text-anchor="start">Joshua Tan</text>
+<rect x="8.5" y="106.5" width="96" height="26" rx="13" fill="#18181b" stroke="none"/>
+<text x="18.5" y="123.5" font-size="11" font-weight="600" fill="#ffffff" text-anchor="start">Grace Lee</text>
+<rect x="124.0" y="0.5" width="112" height="146" rx="10" fill="none" stroke="#d4d4d8"/>
+<text x="136.0" y="26" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Group 2</text>
+<rect x="132.0" y="38.5" width="96" height="26" rx="13" fill="#f4f4f5" stroke="none"/>
+<text x="142.0" y="55.5" font-size="11" font-weight="500" fill="#18181b" text-anchor="start">Mark Chen</text>
+<rect x="132.0" y="72.5" width="96" height="26" rx="13" fill="#f4f4f5" stroke="none"/>
+<text x="142.0" y="89.5" font-size="11" font-weight="500" fill="#18181b" text-anchor="start">Peter Goh</text>
+<rect x="247.5" y="0.5" width="112" height="146" rx="10" fill="none" stroke="#d4d4d8"/>
+<text x="259.5" y="26" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Chinese</text>
+<rect x="255.5" y="38.5" width="96" height="26" rx="13" fill="#18181b" stroke="none"/>
+<text x="265.5" y="55.5" font-size="11" font-weight="600" fill="#ffffff" text-anchor="start">Grace Lee</text>
+<rect x="255.5" y="72.5" width="96" height="26" rx="13" fill="#f4f4f5" stroke="none"/>
+<text x="265.5" y="89.5" font-size="11" font-weight="500" fill="#18181b" text-anchor="start">Ruth Ng</text>
+<path d="M180 148 L180 180" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<text x="192" y="169" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">Assign → Search members</text>
+<rect x="0.5" y="184.5" width="359" height="197" rx="10" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="16" y="210" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Choose members</text>
+<rect x="16" y="224.5" width="39.2" height="26" rx="13" fill="none" stroke="#d4d4d8"/>
+<text x="35.6" y="241.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">All</text>
+<rect x="61.2" y="224.5" width="64.80000000000001" height="26" rx="13" fill="#18181b" stroke="none"/>
+<text x="93.60000000000001" y="241.5" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">Group 1</text>
+<rect x="132.0" y="224.5" width="64.80000000000001" height="26" rx="13" fill="none" stroke="#d4d4d8"/>
+<text x="164.4" y="241.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">Group 2</text>
+<rect x="202.8" y="224.5" width="103.2" height="26" rx="13" fill="none" stroke="#d4d4d8"/>
+<text x="254.4" y="241.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">Working a map</text>
+<text x="16" y="288.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start">Sarah Wong</text>
+<path d="M16 300.5 L344 300.5" fill="none" stroke="#71717a"/>
+<text x="16" y="324.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start">Joshua Tan</text>
+<path d="M16 336.5 L344 336.5" fill="none" stroke="#71717a"/>
+<text x="16" y="360.5" font-size="12" font-weight="500" fill="#18181b" text-anchor="start">Grace Lee</text>
+</svg>

@@ -84,7 +84,7 @@ In congregations without the Publisher role, the dialog has one field, **Publish
 
 The link lasts as long as **Default Slip Expiry Hours** in congregation [Settings](congregation-settings.md).
 
-When you pick only **Members**, the link opens only for them, after they sign in. Once you add a name under **People without an account**, anyone with the link can open it.
+When you pick only **Members**, the link opens only for them. See [Who can open the link](publishers-and-groups.md#who-can-open-the-link).
 
 ### Choose members
 

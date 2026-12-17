@@ -195,6 +195,81 @@ def selfhost(c):
     return s
 
 
-for name, draw in {"terms": terms, "system": system, "data-model": tree, "self-hosting": selfhost}.items():
+def publisher_flow(c):
+    steps = [
+        ("1  Administrator", "Add the person", "People → Add, with the Publisher", "access level and any groups"),
+        ("2  Conductor", "Give out the map", "Assign → Members: pick people,", "a group chip narrows the list"),
+        ("3  Publisher", "Work it from My Maps", "The map appears by itself,", "with a notification or an email"),
+        ("", "The map leaves My Maps", "When the link ends, or a conductor", "takes the person off it"),
+    ]
+    tag, bh, gap = 22, 72, 22
+    step = tag + bh + gap
+    s = Svg(c, 360, len(steps) * step - gap + 1, "An administrator adds a publisher, a conductor gives them a map, the map appears in My Maps, and leaves when the link ends")
+    for i, (role, title, *lines) in enumerate(steps):
+        y = 0.5 + i * step
+        last = i == len(steps) - 1
+        if role:
+            s.text(2, y + 14, role, 12, 600, c["text"])
+        s.rect(0.5, y + tag, 359, bh, 8, fill="none" if last else None, dash="4 3" if last else None)
+        s.label(16, y + tag + 26, title, *lines)
+        if not last:
+            s.line((180, y + tag + bh + 1), (180, y + step - 2), arrow=True)
+    return s
+
+
+def link_access(c):
+    cards = [
+        ("Only members picked", "Sarah Wong and Joshua Tan", [("Sarah Wong, signed in", True), ("Staff of Riverside", True), ("Anyone else with the link", False)]),
+        ("Members and a typed name", "Sarah Wong and \"Lydia\"", [("Sarah Wong", True), ("Lydia, no account", True), ("Anyone else with the link", True)]),
+    ]
+    ch, gap = 214, 16
+    s = Svg(c, 360, 2 * ch + gap + 1, "A link given only to members opens only for them and staff; a link that also names someone without an account opens for anyone who has it")
+    for i, (title, who, rows) in enumerate(cards):
+        y0 = 0.5 + i * (ch + gap)
+        s.rect(0.5, y0, 359, ch, 10, fill="none")
+        s.label(16, y0 + 28, title, who)
+        for j, (name, opens) in enumerate(rows):
+            y = y0 + 62 + j * 48
+            s.rect(12.5, y, 335, 40, 6, fill=c["cell"] if opens else "none", stroke="none" if opens else None, dash=None if opens else "4 3")
+            s.text(26, y + 25, name, 12, 600, c["text"])
+            s.text(334, y + 25, "Opens" if opens else "Asked to sign in", 11, anchor="end")
+    return s
+
+
+def groups(c):
+    s = Svg(c, 360, 382, "Groups are labels on members, and one person can be in two; in the member picker, a group chip shows only that group's people")
+    boxes = [
+        ("Group 1", ["Sarah Wong", "Joshua Tan", "Grace Lee"]),
+        ("Group 2", ["Mark Chen", "Peter Goh"]),
+        ("Chinese", ["Grace Lee", "Ruth Ng"]),
+    ]
+    w = 112
+    for i, (name, people) in enumerate(boxes):
+        x = 0.5 + i * (w + 11.5)
+        s.rect(x, 0.5, w, 146, 10, fill="none")
+        s.text(x + 12, 26, name, 13, 600, c["text"])
+        for j, p in enumerate(people):
+            two = p == "Grace Lee"
+            s.rect(x + 8, 38.5 + j * 34, w - 16, 26, 13, fill=c["hi"] if two else c["cell"], stroke="none")
+            s.text(x + 18, 55.5 + j * 34, p, 11, 600 if two else 500, c["hitext"] if two else c["text"])
+    s.line((180, 148), (180, 180), arrow=True)
+    s.text(192, 169, "Assign → Search members", 11)
+    s.rect(0.5, 184.5, 359, 197, 10)
+    s.text(16, 210, "Choose members", 13, 600, c["text"])
+    x = 16
+    for chip, on in [("All", False), ("Group 1", True), ("Group 2", False), ("Working a map", False)]:
+        cw = len(chip) * 6.4 + 20
+        s.rect(x, 224.5, cw, 26, 13, fill=c["hi"] if on else "none", stroke="none" if on else None)
+        s.text(x + cw / 2, 241.5, chip, 11, 600 if on else 400, c["hitext"] if on else c["muted"], "middle")
+        x += cw + 6
+    for j, p in enumerate(["Sarah Wong", "Joshua Tan", "Grace Lee"]):
+        y = 264.5 + j * 36
+        if j:
+            s.line((16, y), (344, y))
+        s.text(16, y + 24, p, 12, 500, c["text"])
+    return s
+
+
+for name, draw in {"terms": terms, "system": system, "data-model": tree, "self-hosting": selfhost, "publisher-flow": publisher_flow, "link-access": link_access, "groups": groups}.items():
     for theme, c in THEMES.items():
         draw(c).write(name, theme)

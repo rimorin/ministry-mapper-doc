@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 443" width="360" height="443" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>An administrator adds a publisher, a conductor gives them a map, the map appears in My Maps, and leaves when the link ends</title>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#a1a1aa"/></marker></defs>
+<text x="2" y="14.5" font-size="12" font-weight="600" fill="#fafafa" text-anchor="start">1  Administrator</text>
+<rect x="0.5" y="22.5" width="359" height="72" rx="8" fill="#18181b" stroke="#3f3f46"/>
+<text x="16" y="48.5" font-size="14" font-weight="600" fill="#fafafa" text-anchor="start">Add the person</text>
+<text x="16" y="66.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">People → Add, with the Publisher</text>
+<text x="16" y="84.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">access level and any groups</text>
+<path d="M180 95.5 L180 114.5" fill="none" stroke="#a1a1aa" marker-end="url(#a)"/>
+<text x="2" y="130.5" font-size="12" font-weight="600" fill="#fafafa" text-anchor="start">2  Conductor</text>
+<rect x="0.5" y="138.5" width="359" height="72" rx="8" fill="#18181b" stroke="#3f3f46"/>
+<text x="16" y="164.5" font-size="14" font-weight="600" fill="#fafafa" text-anchor="start">Give out the map</text>
+<text x="16" y="182.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">Assign → Members: pick people,</text>
+<text x="16" y="200.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">a group chip narrows the list</text>
+<path d="M180 211.5 L180 230.5" fill="none" stroke="#a1a1aa" marker-end="url(#a)"/>
+<text x="2" y="246.5" font-size="12" font-weight="600" fill="#fafafa" text-anchor="start">3  Publisher</text>
+<rect x="0.5" y="254.5" width="359" height="72" rx="8" fill="#18181b" stroke="#3f3f46"/>
+<text x="16" y="280.5" font-size="14" font-weight="600" fill="#fafafa" text-anchor="start">Work it from My Maps</text>
+<text x="16" y="298.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">The map appears by itself,</text>
+<text x="16" y="316.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">with a notification or an email</text>
+<path d="M180 327.5 L180 346.5" fill="none" stroke="#a1a1aa" marker-end="url(#a)"/>
+<rect x="0.5" y="370.5" width="359" height="72" rx="8" fill="none" stroke="#3f3f46" stroke-dasharray="4 3"/>
+<text x="16" y="396.5" font-size="14" font-weight="600" fill="#fafafa" text-anchor="start">The map leaves My Maps</text>
+<text x="16" y="414.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">When the link ends, or a conductor</text>
+<text x="16" y="432.5" font-size="12" font-weight="400" fill="#a1a1aa" text-anchor="start">takes the person off it</text>
+</svg>
