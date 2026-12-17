@@ -1,6 +1,6 @@
 # Territories and maps
 
-Only administrators see the **Territory** and **Congregation** menus, **New Map**, **Personal**, and each map's **Address** menu.
+Only administrators see the **Territory** and **Congregation** menus, **New Map**, **Personal**, and each map's **⋯** menu.
 
 ## First-time setup
 
@@ -25,7 +25,7 @@ Enter a **Territory Code** (such as T01 or W12) and a **Name**. Under **Territor
 
 ### Change Details
 
-Edit the territory's **Name** and **Code**.
+Edit the territory's **Name** and **Code**. **Delete territory**, at the bottom, deletes the territory with all its maps and links. You cannot undo it.
 
 ![Change Details](../assets/screenshots/territory_configurations.png)
 
@@ -45,10 +45,6 @@ Drag the maps into the order publishers should work them, then tap **Save**. **S
 
 Sets every **Done** and **Not Home** address in the territory back to **Not Done**, and clears the tries. DNC and Invalid addresses stay as they are. Use it when you start the territory again. You cannot undo it.
 
-### Delete Current
-
-Deletes the territory with all its maps and links. You cannot undo it.
-
 ## Maps
 
 ### Create a map
@@ -64,11 +60,11 @@ Tap **New Map** in the header.
 5. For a multi-story map, set **No. of floors**.
 6. Tap **Create**.
 
-### The Address menu
+### Change a map
 
-Each map's **Address** button opens the changes for that map.
+Tap **⋯** on a map to open the changes for that map.
 
-![Address menu](../assets/screenshots/map_configurations.png)
+![The ⋯ menu of a map](../assets/screenshots/map_configurations.png)
 
 | Item | What it does |
 |---|---|
@@ -89,7 +85,7 @@ To delete one house on a street, open it and tap **Delete**. Deletes and resets 
 A personal link gives one publisher a map for longer, for example to work near home.
 
 1. Tap **Personal** on the map.
-2. Pick the expiry date on the calendar.
+2. Pick the expiry date on the calendar, up to 240 days ahead.
 3. Pick **Members** or type **People without an account**, tap **Confirm**, then **Share**, as in [Assign a map](give-out-maps.md#assign-a-map).
 
 ![Personal link with expiry date](../assets/screenshots/personal_assign_publisher_map.png)

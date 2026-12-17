@@ -13,6 +13,9 @@ Each card shows:
 - progress, with how many are not done and not home
 - the time left, such as "Expires in 19h 57m"
 - **Read the instructions first**, when an administrator pinned an instruction
+- **Directions** to the map, when it has a location
+
+Tap **Show how far each map is** to see how far away each map is, such as "350 m away".
 
 Maps are grouped under **Assigned** and **Personal territory** when you have both. If you belong to more than one congregation, their names show under the title.
 
@@ -38,6 +41,7 @@ Tap your initials at the top left.
 ![My Maps account menu](../assets/screenshots/my_maps_account_menu.png){ width="320" }
 
 - **Profile & notifications**: your name, the email setting, and **Notify me on this device when I'm given a map**.
+- **Add to Home Screen**: see [Install on your phone](settings.md#install-on-your-phone).
 - **Language** and **Theme**: see [Settings](settings.md).
 - **Help**: opens this guide.
 - **Logout**.

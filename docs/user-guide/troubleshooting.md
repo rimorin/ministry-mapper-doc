@@ -26,6 +26,10 @@ It may need a higher role, or be switched on per congregation. Publishers see on
 
 The link ran out or was deleted. Ask your conductor for a new one.
 
+## "This map is for another account"
+
+The link was given to a different account from the one signed in. Sign in with the account it was given to, or ask your conductor.
+
 ## My changes don't show for others
 
 Look for the 📤 badge. If it is there, your changes are waiting for a connection and will send by themselves. Keep the page open until it goes away.

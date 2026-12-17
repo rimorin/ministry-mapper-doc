@@ -11,7 +11,7 @@ under [Migrations](#migrations).
 |------|-------------|
 | Core | `congregations`, `territories`, `maps`, `addresses`, `address_options`, `options`, `assignments`, `messages`, `roles`, `groups`, `users` (auth) |
 | Notifications | `push_subscriptions` |
-| Audit logs | `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
+| Audit logs | `audit_log`, `addresses_log`, `assignments_log`, `roles_log`, `territories_log` |
 | Assistant | `assistant_conversations`, `assistant_questions`, `assistant_name_links` |
 | Analytics views | `analytics_maps`, `analytics_territories`, `analytics_not_home`, `analytics_user_audit` |
 | PocketBase system | `_superusers`, `_mfas`, `_otps`, `_externalAuths`, `_authOrigins` |
@@ -26,10 +26,9 @@ the `progress` number on `maps` and `territories`.
 
 ## How access works
 
-API rules on the collections stay basic: "signed in", or "has a `link-id` header".
-Go hooks do the real scoping, so list, view, realtime and `?expand=` all apply the
-same checks. Below, **staff** means the administrator, conductor and read_only roles.
-A `publisher` role never counts as staff.
+API rules stay basic and Go hooks do the scoping; see
+[How checks work](architecture.md#how-checks-work). Below, **staff** means the
+administrator, conductor and read_only roles. A `publisher` role never counts as staff.
 
 | Collection | Read | Write |
 |------------|------|-------|
@@ -46,8 +45,7 @@ A `publisher` role never counts as staff.
 | `users` | Your own record, or accounts sharing a congregation with you (view only). Listing is superuser-only; administrators use `/user/search` | Create: public sign-up or OAuth2. Update: yourself. Delete: superuser |
 | `push_subscriptions`, logs, assistant, analytics | Superuser only | Server only |
 
-Most list rules also require a `fields` parameter. The scope checks are in
-[How checks work](architecture.md#how-checks-work).
+Most list rules also require a `fields` parameter.
 
 ## Core collections
 
@@ -57,7 +55,7 @@ Most list rules also require a `fields` parameter. The scope checks are in
 |-------|------|-------|
 | `code` | text | Congregation code |
 | `name` | text | |
-| `expiry_hours` | number | How long a share link lasts. Fractions allowed; zero or less means 24 |
+| `expiry_hours` | number | How long a normal share link lasts, up to 24. Fractions allowed; zero or less means 24 |
 | `max_tries` | number | "Not home" visits after which an address counts as done. Zero or less means no limit |
 | `completion_threshold` | number | Integer 50–100. Progress at which a territory round counts as complete. Default 90 |
 | `origin` | select | Country code: `us`, `cn`, `in`, `mx`, `eg`, `sa`, `bd`, `br`, `id`, `jp`, `kr`, `sg`, `my` |
@@ -184,9 +182,10 @@ A share link. The record id **is** the link token.
 | `assignees` | relation (up to 20) | Accounts the link is given to. Each must belong to the congregation |
 | `publisher` | text | Name(s) shown on the link and used as the actor for its edits |
 | `type` | select | `normal` or `personal` |
-| `expiry_date` | date | From the congregation's `expiry_hours` |
+| `expiry_date` | date | Normal: from the congregation's `expiry_hours`. Personal: a date picked in the app. Refused at creation past 24 hours (normal) or 240 days (personal) |
+| `accounts_only` | bool | Set when everyone named has an account. The link then opens only for its `assignees` and the congregation's staff |
 
-- The server checks a link on every request: `id`, `map`, and `expiry_date > now`.
+- The server checks a link on every request: `id`, `map`, `expiry_date > now`, and for `accounts_only` the signed-in account.
 - Assignees see their open links through `POST /assignments/mine`. Changing assignees after creation goes through `POST /assignment/assignees`.
 - Deleting someone's role takes them off that congregation's links.
 - `cleanUpAssignments` deletes expired links every 5 minutes. These deletes fire realtime events, so an open map page learns its link is gone.
@@ -279,14 +278,19 @@ that saved it, and one its push service no longer knows is deleted at the next s
 
 ## Audit logs
 
-All four are superuser-only and written by the server. User relations come with an
-`*_email` copy, because accounts are deleted automatically and a deleted account
-blanks every relation to it. `changed_by` is empty when the actor is a superuser or a
-job, since they have no `users` record.
+All five are superuser-only and written by the server. `audit_log` keeps plain text
+ids, so a row outlives what it names. It never copies notes or message text, only
+that they changed, and `cleanUpAuditLog` deletes its rows after a year.
+
+In the other four, user relations come with an `*_email` copy, because accounts are
+deleted automatically and a deleted account blanks every relation to it.
+`changed_by` is empty when the actor is a superuser or a job, since they have no
+`users` record.
 
 | Collection | Written when | Main fields |
 |------------|-------------|-------------|
-| `addresses_log` | An address's status or not-home count changes | `address`, `congregation`, `territory` and `map` (plain text ids), `old_status`, `new_status`, `old_tries`, `new_tries`, `changed_by` (a name) |
+| `audit_log` | A record is written through the API or the dashboard, a backend route changes data (status taps excepted), someone signs in (or fails to), resets a password or changes email, an account job acts, or a repair command runs with `--apply` | `action` (such as `map.reset`), `actor_type` (`user`, `superuser`, `link`, `anonymous` or `system`), `actor`, `actor_email`, `link`, `source` (`app`, `assistant` or `system`), `collection`, `record`, `congregation`, `summary`, `changes` (`[old, new]` per field); `ip` and `user_agent` for sign-ins |
+| `addresses_log` | An address's status or not-home count changes | `address`, `congregation`, `territory` and `map` (plain text ids), `old_status`, `new_status`, `old_tries`, `new_tries`, `changed_by` (a name), `changed_by_user` and `link` (the account or link behind it), `source` (`assistant` when the assistant made it) |
 | `assignments_log` | A link is made (`assigned`), deleted (`unassigned`), expires (`expired`) or its assignees change (`reassigned`) | `assignment`, `congregation`, `map`, `user`, `assignees`, `assignee_emails`, `publisher`, `type`, `expiry_date`, `action`, `changed_by` |
 | `roles_log` | A role is `granted`, `changed` or `revoked` | `congregation`, `user`, `old_role`, `new_role`, `action`, `changed_by` |
 | `territories_log` | A territory is `reset`, has a `map_reset`, is `completed` or `deleted` | `congregation`, `territory` and `territory_code` (text), `action`, `details` (JSON), `changed_by` |
@@ -301,8 +305,9 @@ Superuser-only; the assistant routes read and write them.
 | `assistant_questions` | Each question: `question`, the `answer` with names as tokens, `tools` used, token counts, `rating` (-1, 0 or 1) and `reason`, `cards` (proposed changes and their outcome), `steps` (lookups and their rows, names included), `view` (the territory and map open), `status` |
 | `assistant_name_links` | A name an admin typed, reduced to its words (`alias`), and the account they confirmed it means. One account per alias per congregation |
 
-Deleting a conversation deletes its questions. `cleanUpAssistantQuestions` deletes
-conversations 90 days after their last question.
+Deleting a conversation empties its questions but keeps them, so they still count
+toward the daily limits. `cleanUpAssistantQuestions` deletes conversations 90 days
+after their last question, and emptied questions 90 days after they were asked.
 
 ## Analytics views
 
@@ -373,14 +378,9 @@ Two unrelated fields share the name:
 - `/map/codes/update` needs a complete, duplicate-free order.
 - Gaps are fine; collisions are not. Two codes with the same sequence put one unit under its neighbour's column, and the Excel report drops one of them.
 
-The `fix-sequences` command repairs old collisions:
-
-```bash
-./main fix-sequences [--apply] [--include-unclear] [--map <id>]
-```
-
-It is a dry run unless you pass `--apply`. It writes with raw SQL, so it fires no
-realtime events and does not change `updated` or `updated_by`.
+The [`fix-sequences` command](backend-setup.md#console-commands) repairs old
+collisions. It writes with raw SQL, so it fires no realtime events and does not
+change `updated` or `updated_by`. Each repaired map gets an `audit_log` row.
 
 ### Floors and codes
 
@@ -415,6 +415,7 @@ realtime events and does not change `updated` or `updated_by`.
 | `roles` | `(congregation, role)`, `(user, congregation, role)` |
 | `groups` | `(congregation, name)` unique |
 | `push_subscriptions` | `(endpoint)` unique, `(user)` |
+| `audit_log` | `(created)`, `(congregation, created)` |
 | `addresses_log` | `(territory, created)`, `(map, created)`, `(congregation, created)`, `(address)` |
 | `assignments_log` | `(map, created)`, `(user, created)` |
 | `roles_log` | `(congregation, created)`, `(user, created)` |
@@ -448,15 +449,15 @@ PocketBase runs migrations in filename order, and digits sort before letters, so
 | `1795100000_users_sign_in_length.go` | Sign-in length 30 days (keeps a longer value set in the dashboard) |
 | `1795200000_push_subscriptions.go` | Adds `push_subscriptions` and the `/push/` rate limit |
 | `1795400000_groups.go` | Adds `groups` |
-| `1796100000_user_search_rate_limit.go` | Rate limit for `/user/search` |
-| `1796200000_trim_user_names.go` | Trims extra spaces in existing names |
-| `1796300000_close_users_list.go` | Users list becomes superuser-only |
-| `1796400000_hide_user_lifecycle_fields.go` | Hides `last_login` and the lifecycle dates |
+| `1796100000` to `1796400000` | Rate limit for `/user/search`, trimmed names, a superuser-only users list, and hidden `last_login` and lifecycle dates |
 | `1796500000_message_notified.go` | Adds `messages.notified`; marks messages over an hour old as notified, so the first digest carries no backlog |
 | `1796700000_cascade_lookup_indexes.go` | Indexes `addresses_log.address` and `address_options.option`, which map and household type deletes look up |
 | `1796800000_notes_sent_until.go` | Adds `congregations.notes_sent_until` for the notes digest |
 | `1796900000_drop_analytics_daily_status.go` | Drops the unused `analytics_daily_status` view |
-| `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` |
+| `1797000000_assistant_cards_size.go` | Raises the size limit of `assistant_questions.cards` to 2 MB, for file imports |
+| `1797100000_link_accounts_only.go` | Adds `assignments.accounts_only` |
+| `1797200000`, `1797200100` | Adds `audit_log`, and `changed_by_user`, `link` and `source` to `addresses_log` |
+| `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD`, when both are set |
 | `initial_google_oauth.go` | Adds Google OAuth2 when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
 | `initial_origins.go` | Adds `origin` and `timezone` if missing |
 | `initial_settings.go` | App name and URL, SMTP, batch API and rate-limit rules from the environment |

@@ -4,7 +4,7 @@ This page is the reference for the backend ([ministry-mapper-be](https://github.
 
 ## Stack
 
-- **Go 1.27** (`go 1.27.4` in `go.mod`)
+- **Go 1.27** (`go 1.27.5` in `go.mod`)
 - **PocketBase 0.43**: database, auth, REST API, realtime and the admin dashboard at `/_/`
 - **SQLite**, stored in `pb_data/`. The driver is pure Go, so the binary builds with `CGO_ENABLED=0`.
 
@@ -22,7 +22,7 @@ cp .env.sample .env       # set PB_ADMIN_EMAIL and PB_ADMIN_PASSWORD at least
 ./scripts/start.sh        # loads .env and runs `go run main.go serve`
 ```
 
-The API runs at `http://localhost:8090` and the dashboard at `http://localhost:8090/_/`. Migrations run on start, and the first start creates the superuser. Without `LAUNCHDARKLY_SDK_KEY`, every job flag counts as on, so the jobs run locally too.
+The API runs at `http://localhost:8090` and the dashboard at `http://localhost:8090/_/`. Migrations run on start, and the first start creates the superuser from those two variables. Without `LAUNCHDARKLY_SDK_KEY`, every job flag counts as on, so the jobs run locally too.
 
 ## Run it with Docker
 
@@ -39,8 +39,8 @@ docker run -d \
 
 What the image does:
 
-- **Builds** in `golang:1.27.4-alpine` with `CGO_ENABLED=0 GOOS=linux GOARCH=amd64`. There is no arm64 build.
-- **Runs** on `alpine:3.24` with `tzdata`, `curl` and the `litestream` 0.5.18 binary. It holds the `main` binary and the `templates/` folder (email templates, read by relative path).
+- **Builds** in `golang:1.27.5-alpine3.25` with `CGO_ENABLED=0 GOOS=linux GOARCH=amd64`. There is no arm64 build.
+- **Runs** on `alpine:3.25` with `tzdata`, `curl` and the `litestream` 0.5.20 binary. It holds the `main` binary and the `templates/` folder (email templates, read by relative path).
 - **Starts** with `docker-entrypoint.sh`. If `LITESTREAM_REPLICA_URL` is set and `pb_data/data.db` is missing, it restores the database from the backup first. Then it runs `./main serve --http=0.0.0.0:8080`.
 - **Listens** on port **8080** (local `go run` uses 8090).
 - **Runs as root** and has no `HEALTHCHECK`. Set the health check on your platform: `GET /api/health`.
@@ -85,7 +85,7 @@ Nothing stops the server from starting with an empty `.env`, but several feature
 
 | Variable | What it does | Fallback |
 |---|---|---|
-| `PB_ADMIN_EMAIL`, `PB_ADMIN_PASSWORD` | The first superuser for the dashboard. Skipped if that email already exists. | `testing_account@ministry-mapper.com` / `pb123456789` |
+| `PB_ADMIN_EMAIL`, `PB_ADMIN_PASSWORD` | The first superuser for the dashboard. Both are needed. Skipped if that email already exists. | No superuser; create one with `./main superuser upsert <email> <password>` |
 | `PB_APP_NAME` | App name in PocketBase settings. | `Ministry Mapper` |
 | `PB_APP_URL` | Seeds the Application URL setting. | A placeholder domain |
 | `PB_SMTP_HOST`, `PB_SMTP_PORT`, `PB_SMTP_USERNAME`, `PB_SMTP_PASSWORD` | SMTP server for PocketBase's sign-in mail. SMTP is always switched on, so set real values. | `smtp.gmail.com`, `587`, placeholders |
@@ -94,9 +94,6 @@ Nothing stops the server from starting with an empty `.env`, but several feature
 | `PB_ENABLE_RATE_LIMITING` | Turns on the rate-limit rules the migration writes (for example 3 sign-in attempts per 5 seconds). | `false` |
 | `PB_OTP_ENABLED`, `PB_MFA_ENABLED` | Email one-time codes and multi-factor sign-in on the `users` collection. Only the exact lowercase string `true` turns them on. | Off |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Adds the Google provider. Both are needed. Not in `.env.sample`. | No Google provider |
-
-!!! danger "Set the admin account before the first start"
-    The fallback superuser email and password are public. If you start without your own values, change the password in the dashboard straight away.
 
 Where to change first-start settings later, in the dashboard at `/_/`:
 
@@ -184,6 +181,7 @@ All times are UTC. Each job runs only while its flag is on.
 | `processInactiveUsers` | `enable-inactive-user-processing` | Daily 18:30 | Warns at 91 and 152 days without sign-in, disables at 183 days. Never deletes. |
 | `processNewAddresses` | `enable-new-addresses-notification` | Daily 19:00 | Emails a digest of addresses added in the app in the last 24 hours |
 | `cleanUpAssistantQuestions` | `enable-assistant-cleanup` | Daily 19:30 | Deletes assistant questions older than 90 days |
+| `cleanUpAuditLog` | `enable-audit-cleanup` | Daily 19:45 | Deletes audit log rows older than a year |
 | `checkDatabaseIntegrity` | `enable-db-integrity-check` | Daily 20:15 | Checks `data.db` for damage (see [Monitoring](#monitoring)) |
 | `pingRealtimeClients` | `enable-realtime-ping` | Every minute | Pings each open realtime connection, so Cloudflare does not close it after 125 quiet seconds |
 
@@ -195,6 +193,7 @@ Map and territory progress is not a job. A database hook recalculates it wheneve
 - **Database check**: the `checkDatabaseIntegrity` job runs SQLite `PRAGMA quick_check` on `data.db` once a day and reports damage to Sentry and the logs. Litestream copies damaged pages into the backups like any other change, and the [example setup](self-hosting.md#3-backups-with-litestream) keeps only 7 days. So act within the week: [restore to a point in time](self-hosting.md#restore-to-a-point-in-time) before the damage.
 - **Sentry**: set `SENTRY_DSN`. The environment comes from `APP_ENV` and the release from `SOURCE_COMMIT`. Production samples 20% of traces, staging 50%; any other environment turns on debug output. PocketBase log entries are also forwarded to Sentry Logs.
 - **Logs**: PocketBase stores request and app logs in `pb_data/auxiliary.db`. Read them in the dashboard under **Logs**, or with `docker logs`.
+- **Audit log**: the `audit_log` collection records who changed what, sign-ins included. Read it in the dashboard under **Collections**. See [Audit logs](data-models.md#audit-logs).
 
 ## API routes
 
@@ -231,7 +230,7 @@ The binary includes PocketBase's commands (`serve`, `superuser`, `migrate`) plus
 ./main clear-copied-pins --apply     # clear them
 ```
 
-`clear-copied-pins` clears address pins that sit exactly on their own map's point. An older map picker saved these copies. The app already shows them as no pin, and running it again is safe.
+`clear-copied-pins` clears address pins that sit exactly on their own map's point. An older map picker saved these copies. The app already shows them as no pin, and running it again is safe. With `--apply`, both commands record what they changed in the audit log.
 
 ## Migrations
 
@@ -250,7 +249,7 @@ go test ./...        # unit tests
 
 **An environment change did nothing.** It is probably a first-start variable. Change the setting in the dashboard instead.
 
-**Admin login fails.** `PB_ADMIN_*` only applied on the first start. Try the fallback credentials, or create a new superuser with `./main superuser create <email> <password>`.
+**Admin login fails.** `PB_ADMIN_*` only applied on the first start. Create a new superuser with `./main superuser create <email> <password>`.
 
 **No digests or reports arrive.** Check `APP_ENV` is `production` (or unset), both MailerSend variables are set, and the job's flag is on.
 

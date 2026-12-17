@@ -56,7 +56,7 @@ The [Self-hosting guide](self-hosting.md#4-frontend) has an nginx example that d
 | S3-compatible storage (Cloudflare R2, AWS S3, Backblaze B2, MinIO) | Holds the Litestream backups | Strongly recommended |
 | SMTP server | PocketBase's sign-in mail: verification, password reset, email change, one-time codes | Yes, for email sign-in |
 | [MailerSend](https://www.mailersend.com) | The app's own mail: digests, reports, account notices | Yes, if you want those emails |
-| [Geoapify](https://www.geoapify.com) | Map tiles, address search and walking directions | Yes, for maps |
+| [Geoapify](https://www.geoapify.com) | Map tiles, address search, and walking or driving directions | Yes, for maps |
 | Google sign-in | "Continue with Google" | Recommended: the button always shows |
 | Apple sign-in | "Continue with Apple" | Optional: the button shows only when the backend offers it |
 | [LaunchDarkly](https://launchdarkly.com) | Feature flags | Optional, but the assistant and the publisher role need it |

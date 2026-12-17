@@ -73,7 +73,7 @@ Groups are your own labels, such as field service groups, a language group or vi
 
 ### What is the Mapper Assistant?
 
-The Mapper Assistant lets staff ask about their territories in their own words, for example "Which territories have not been worked for months?" or "Which maps are nearest me?". Administrators can also ask for changes, such as creating a territory and its maps, adding maps from a file or a photo, or giving someone access. There is a daily question limit.
+The Mapper Assistant lets staff ask about their territories in their own words, for example "Which territories have not been worked for months?" or "Which maps are nearest me?". Conductors and administrators can also ask for changes, such as giving out maps. Administrators can also create territories and maps, even from a file or photos, or give someone access. There is a daily question limit.
 
 - **Nothing changes until you confirm.** A change shows as a card that you check and confirm first.
 - **Most changes can be undone** for a few minutes after you confirm.
@@ -120,7 +120,7 @@ Yes. Open Theme Settings from the palette icon. Pick Light, Dark or System, and 
 
 ### Can I install Ministry Mapper as an app?
 
-Yes. On iPhone, open it in Safari, tap Share, then **Add to Home Screen**. On Android Chrome, use the menu, then **Install app**.
+Yes. On a phone, tap **Add to Home Screen** in your account menu. See [Install on your phone](user-guide/settings.md#install-on-your-phone).
 
 ### How do app updates work?
 

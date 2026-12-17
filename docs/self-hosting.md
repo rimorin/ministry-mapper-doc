@@ -77,7 +77,7 @@ Three things catch people out:
 
 - **`.env.sample` sets `APP_ENV=development`.** Change it to `production`, or no one receives app email.
 - **First-start variables apply once.** After the database exists, change those settings in the dashboard instead.
-- **The fallback admin password is public.** Set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` before the first start.
+- **No admin email and password, no superuser.** Set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` before the first start, or create one later with `docker compose exec backend ./main superuser upsert <email> <password>`.
 
 Every variable is explained in [Backend Setup](backend-setup.md#environment-variables).
 
@@ -97,7 +97,7 @@ services:
       - /srv/ministry-mapper/pb_data:/app/pb_data
 
   litestream:
-    image: litestream/litestream:0.5.18
+    image: litestream/litestream:0.5.20
     restart: unless-stopped
     user: root                # the backend writes pb_data as root
     stop_grace_period: 40s    # time to flush uploads on shutdown
@@ -349,7 +349,6 @@ Some bulk actions, such as deleting a territory, deliberately send no realtime e
 
 ## Security checklist
 
-- [ ] Own admin email and password set before the first start, or the password changed at once
 - [ ] HTTPS on both hostnames
 - [ ] `PB_ALLOW_ORIGINS` set to your frontend origin, not `*`
 - [ ] `PB_HIDE_CONTROLS=true` and `PB_ENABLE_RATE_LIMITING=true` (or the same settings in the dashboard)
@@ -371,7 +370,7 @@ When you self-host, you are the data controller. Publish your own privacy policy
 - OpenAI: if enabled. The message digest summary sends message text; the assistant sends questions, looked-up data with names replaced by tokens, and attachments.
 - Your hosting provider
 
-State the retention rules the backend applies on its own: an account with no role is disabled after 7 days and deleted after 37; an account with no sign-in for 183 days is disabled, never deleted; assistant questions are deleted after 90 days.
+State the retention rules the backend applies on its own: an account with no role is disabled after 7 days and deleted after 37; an account with no sign-in for 183 days is disabled, never deleted; assistant questions are deleted after 90 days; the audit log, which keeps the IP address and browser of each sign-in, after a year.
 
 ## Troubleshooting
 

@@ -45,7 +45,7 @@ A publisher with an account signs in and finds every map given to them on **My M
 ## For administrators
 
 - **Territories** with codes, names, boundaries drawn on a map, and a working order for their maps. [Territories](user-guide/territories-and-maps.md#territories)
-- **Maps** for flats or houses, with an **Address** menu to add floors and units, reorder, move, rename, reset or delete. [Maps](user-guide/territories-and-maps.md#maps)
+- **Maps** for flats or houses, with a **⋯** menu to add floors and units, reorder, move, rename, reset or delete. [Change a map](user-guide/territories-and-maps.md#change-a-map)
 - **Personal links** that last until a date you pick. [Personal links](user-guide/territories-and-maps.md#personal-links)
 - **Messages** inbox of every map with unread messages, and **pinned instructions** that show at the top of the map. [Messages and instructions](user-guide/congregation-settings.md#messages-and-instructions)
 - **Settings** for the number of Not Home tries and how long links last, and **Household Options** for the household types and which ones count. [Congregation Settings](user-guide/congregation-settings.md), [Household Options](user-guide/congregation-settings.md#household-options)

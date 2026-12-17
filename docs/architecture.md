@@ -186,7 +186,7 @@ visitors, share-link visitors included, share one `anonymous` key.
 | MFA | A second factor by email OTP, skipped for OAuth2 sign-in. Only when `PB_MFA_ENABLED` is `true` on first setup. No authenticator apps, no backup codes |
 | Google OAuth2 | Full-page redirect to Google, back to `/auth/callback` |
 | Apple OAuth2 | Apple posts its reply to the backend's `/auth/apple/callback`, which redirects to `/auth/callback`. The button shows only when the backend offers Apple |
-| Share link | No account. The link token travels in the `link-id` header |
+| Share link | The link token travels in the `link-id` header. No account, unless the link is [kept to accounts](#publishers-and-my-maps) |
 
 - OAuth2 uses the front end's own `startOAuth2Flow` / `completeOAuth2Flow` instead of the SDK's `authWithOAuth2`. The SDK waits for the code on a realtime connection, and iOS drops that connection when a Home Screen app is suspended behind the provider's sign-in page.
 - A disabled account cannot sign in (`users` auth rule `disabled = false`). Disabling an account also cancels its existing tokens.
@@ -203,7 +203,7 @@ An account's role in a congregation is a row in `roles`.
 | **conductor** | All read access, plus share links and quick links, changing who a link is given to, and resetting or deleting territories |
 | **read_only** | Read the congregation's territories, maps, addresses and messages; make quick links |
 | **publisher** | No congregation data. Sees only the links given to the account, under **My Maps** |
-| **Share-link holder** | Read and update the addresses of one map until the link expires. No account needed |
+| **Share-link holder** | Read and update the addresses of one map until the link expires. No account needed, unless the link is kept to accounts |
 
 Administrator, conductor and read_only are the **staff** roles. A publisher has a
 role row but is never treated as staff. Any staff role, or a valid link for the map,
@@ -229,8 +229,13 @@ PocketBase rule expressions see it as `@request.headers.link_id`.
 
 A link can be given to up to 20 accounts (`assignments.assignees`). Each account
 must belong to the congregation. The publisher's app calls
-`POST /assignments/mine` to list its open links, with progress and partners, and
-opens a link's map page in the app with that link's token.
+`POST /assignments/mine` to list its open links, with progress, partners and each
+map's location, and opens a link's map page in the app with that link's token.
+
+When everyone named on a new link has an account, the front end sets
+`accounts_only`. That link opens only for its assignees and the congregation's
+staff, so a forwarded copy opens nothing. `/link/map` answers `403` "Accounts only",
+and the map page asks the visitor to sign in.
 
 When an account is taken off a link, or loses its role in the congregation, the
 backend sends its open sessions a message on the `my-maps/*` realtime topic, so the
@@ -310,6 +315,7 @@ Cron jobs run inside the backend. **All times are UTC.**
 | `processInactiveUsers` | `30 18 * * *` | `enable-inactive-user-processing` | Warns, then disables, inactive accounts |
 | `processNewAddresses` | `0 19 * * *` | `enable-new-addresses-notification` | Emails the addresses added in the app in the last 24 hours |
 | `cleanUpAssistantQuestions` | `30 19 * * *` | `enable-assistant-cleanup` | Deletes assistant conversations older than 90 days |
+| `cleanUpAuditLog` | `45 19 * * *` | `enable-audit-cleanup` | Deletes `audit_log` rows older than a year |
 | `checkDatabaseIntegrity` | `15 20 * * *` | `enable-db-integrity-check` | Runs `PRAGMA quick_check` on `data.db` and reports damage to Sentry |
 | `pingRealtimeClients` | `* * * * *` | `enable-realtime-ping` | Pings each open realtime connection, so Cloudflare does not drop it as idle |
 
@@ -377,10 +383,10 @@ ask questions about their congregation, or ask it to prepare changes.
 - **Reads.** The model (`gpt-6.1-terra`, Responses API, streamed) only picks from a fixed set of query functions and their filters. Each function runs parameterised SQL. The congregation always comes from the caller's scope, never from the model.
 - **Role limits.** A function above the caller's role is never offered to the model, and a call to one is refused.
 - **Names hidden.** People's names reach the model only as tokens such as "Person QXWB". The backend puts the real names back before the answer is shown.
-- **Changes.** The assistant never writes on its own. It returns a card, for example new maps, a quick link, a role change, an address status change or a group edit. When the admin confirms, the front end runs it with the admin's own session through the same calls the screens use (`src/utils/assistantActions.ts`), so every backend check applies again. Most cards offer **Undo**.
-- **Files and photos.** The assistant accepts `.csv`, `.tsv`, `.txt` and `.json` files up to 300 KB, and photos. A photo goes to a separate reader call with no functions; the main model sees only the reader's text, with known names masked.
-- **History.** Questions and answers (with names as tokens) are kept in `assistant_conversations` and `assistant_questions` for 90 days. Name-to-account pairings an admin confirmed are kept in `assistant_name_links`.
-- **Rate limits.** 10 questions per minute per client, where rate limiting is on.
+- **Changes.** The assistant never writes on its own. It returns a card, for example new maps, a quick link, a role change, an address status change or a group edit. When the admin confirms, the front end runs it with the admin's own session through the same calls the screens use (`src/utils/assistantActions.ts`), so every backend check applies again. Those calls send `X-Source: assistant`, so the audit log marks them. Most cards offer **Undo**.
+- **Files and photos.** A question carries up to 10 photos (JPEG, PNG or WebP), or one `.csv`, `.tsv`, `.txt` or `.json` file up to 2 MB. Each photo goes to a separate reader call with no functions; the main model sees only the reader's text, with known names masked. A file can set up a whole congregation as up to 40 new-map cards, confirmed together.
+- **History.** Questions and answers (with names as tokens) are kept in `assistant_conversations` and `assistant_questions` for 90 days. Deleting a conversation empties its questions but keeps them until then, so they still count toward the daily limits. Name-to-account pairings an admin confirmed are kept in `assistant_name_links`.
+- **Limits.** 300 questions per congregation and 100 per person in any 24 hours; each photo or file counts as one more. Two questions at a time per person, and 10 requests per minute per client where rate limiting is on.
 
 ## Performance
 
@@ -413,16 +419,9 @@ environment. Cloudflare sits in front.
 ## Monitoring
 
 - **Front end Sentry.** No performance tracing. Restrictive `dataCollection` (no user info, no request bodies, identifying headers denied). Hidden source maps are uploaded at build time.
-- **Backend Sentry.** Errors and job panics, with traces sampled in production. PocketBase log rows are forwarded to Sentry with URLs scrubbed and IP addresses left out.
+- **Backend Sentry.** Errors and job panics, with traces sampled in production. PocketBase log rows are forwarded to Sentry with IP addresses left out, and URLs without their query or share-link id.
 - **Database integrity.** `checkDatabaseIntegrity` reads the whole database daily. Litestream backups reach back only 7 days, so damage must surface while a clean backup still exists.
-- **Audit logs.** `addresses_log`, `assignments_log`, `roles_log` and `territories_log`, all superuser-only.
-
-## Limits
-
-PocketBase runs only on SQLite. There are no read replicas, so the server scales up,
-not out: more CPU, memory and faster disk on one instance. SQLite allows one writer
-at a time, which is why bulk writes are batched and progress is recounted once per
-operation.
+- **Audit logs.** `audit_log` records who changed what: record writes (dashboard included), write routes, sign-ins and refused sign-ins, account jobs and repair commands. `addresses_log`, `assignments_log`, `roles_log` and `territories_log` keep each area's history. All are superuser-only; see [Audit logs](data-models.md#audit-logs).
 
 ## Next steps
 

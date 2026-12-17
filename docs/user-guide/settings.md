@@ -33,8 +33,9 @@ Ministry Mapper updates itself. When a new version is ready you see **Update Ava
 
 You can add Ministry Mapper to your home screen like an app. It works just as well in the browser, but an iPhone or iPad sends [map notifications](my-maps.md#get-a-notification-for-a-new-map) only to the Home Screen app.
 
-- **iPhone or iPad (Safari)**: tap **Share**, then **Add to Home Screen**, then **Add**.
-- **Android (Chrome)**: tap the three-dot menu, then **Install app** (or **Add to Home screen**).
+On a phone, tap **Add to Home Screen** in your account menu. Android shows its own install prompt. On an iPhone or iPad in Safari, a picture guide walks you through Safari's steps. The button is gone once the app is installed.
+
+In another browser, look for **Install app** or **Add to Home screen** in its menu.
 
 ## Keyboard shortcuts
 

@@ -4,7 +4,7 @@ This page is for anyone recording visits: publishers on a link or with an accoun
 
 ## Open a map
 
-Tap the share link your conductor sent you. The map opens straight away, with no sign-in. Publishers with an account open maps from [My Maps](my-maps.md) instead.
+Tap the share link your conductor sent you. The map opens straight away, with no sign-in. Publishers with an account open maps from [My Maps](my-maps.md) instead. A link given only to accounts asks you to **Sign in** first.
 
 ![A street of houses on a phone](../assets/screenshots/publisher_assignment_screen.png){ width="320" }
 

@@ -17,9 +17,9 @@ Conductors and administrators work from the admin screens. Everything here is op
 3. **Direction**: the map's location and a route to it.
 4. **Messages**: notes about the whole map. See [Messages](#messages).
 5. **Filter**: highlight addresses by status or household type.
-6. **Address** (administrators): change the map's units, floors, name or location. See [The Address menu](territories-and-maps.md#the-address-menu).
+6. **⋯** (administrators): change the map's units, floors, name or location. See [Change a map](territories-and-maps.md#change-a-map).
 
-A street of houses also has **Map View**. Near the end of a map, **Next** appears at the right.
+A street of houses also has **Map View**. Near the end of a map, **Next** appears at the right. On a phone, **Map View** and **Direction** sit in the **⋯** menu, which every role then sees.
 
 On a phone, tap the menu button at the top left to open the sidebar.
 
@@ -83,6 +83,8 @@ The **Marker Guide** at the top right explains the same marks.
 In congregations without the Publisher role, the dialog has one field, **Publishers Name**, and you always send the link yourself.
 
 The link lasts as long as **Default Slip Expiry Hours** in congregation [Settings](congregation-settings.md).
+
+When you pick only **Members**, the link opens only for them, after they sign in. Once you add a name under **People without an account**, anyone with the link can open it.
 
 ### Choose members
 
