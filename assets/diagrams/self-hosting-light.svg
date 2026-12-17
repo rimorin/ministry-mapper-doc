@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 454" width="480" height="454" font-family="Inter, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>The browser reaches a static host for the front end and a reverse proxy for the backend; Litestream copies the database to a bucket</title>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#71717a"/></marker></defs>
+<rect x="140.5" y="0.5" width="199" height="40" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="152.5" y="24.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Browser</text>
+<path d="M200 41 L200 64 L100 64 L100 94" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<path d="M280 41 L280 64 L370 64 L370 94" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<text x="150" y="58" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">HTTPS</text>
+<text x="330" y="58" font-size="11" font-weight="400" fill="#71717a" text-anchor="middle">HTTPS</text>
+<rect x="0.5" y="96.5" width="199" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="12.5" y="120.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Static host</text>
+<text x="12.5" y="138.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">serves the front end</text>
+<path d="M100 149 L100 178" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<rect x="0.5" y="180.5" width="199" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="12.5" y="204.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Frontend files</text>
+<text x="12.5" y="222.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">build/</text>
+<rect x="260.5" y="96.5" width="219" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="272.5" y="120.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Reverse proxy</text>
+<text x="272.5" y="138.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">TLS for the API hostname</text>
+<path d="M370 149 L370 178" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<rect x="260.5" y="180.5" width="219" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="272.5" y="204.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Backend container</text>
+<text x="272.5" y="222.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">port 8080</text>
+<path d="M370 233 L370 262" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<rect x="260.5" y="264.5" width="219" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="272.5" y="288.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">pb_data/</text>
+<text x="272.5" y="306.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">a volume on the server</text>
+<path d="M370 317 L370 346" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<rect x="260.5" y="348.5" width="219" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="272.5" y="372.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">Litestream sidecar</text>
+<text x="272.5" y="390.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">copies every change</text>
+<path d="M260 374.5 L100 374.5 L100 398" fill="none" stroke="#71717a" marker-end="url(#a)"/>
+<rect x="0.5" y="400.5" width="199" height="52" rx="6" fill="#ffffff" stroke="#d4d4d8"/>
+<text x="12.5" y="424.5" font-size="13" font-weight="600" fill="#18181b" text-anchor="start">S3-compatible bucket</text>
+<text x="12.5" y="442.5" font-size="11" font-weight="400" fill="#71717a" text-anchor="start">the backups</text>
+</svg>
