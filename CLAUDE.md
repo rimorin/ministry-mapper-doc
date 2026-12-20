@@ -39,7 +39,7 @@ The bar: **simple, elegant, understated, easy to follow, super clean.** A publis
 - White space instead of boxes; thin borders only where they separate.
 - Inter for text and JetBrains Mono for code, self-hosted by the `privacy` plugin, so no page loads anything from another site.
 - Note boxes stay quiet: a thin coloured left edge on a grey background, no filled title bar.
-- The home page stays one quiet column: title, one line, two buttons, four links, a note. No screenshots on it.
+- The home page stays one quiet column: title, one line, two buttons, the intro video, four links, a note. No screenshots on it. The video (`assets/intro.mp4`) is recorded by the `update-docs` skill, never edited by hand; it waits for a tap to play.
 - Diagrams are SVGs in `docs/assets/diagrams/`, drawn in the same greys by `tools/diagrams.py` (edit it and run `python3 tools/diagrams.py`; never hand-edit the SVGs), with a light and a dark file shown through `#only-light` and `#only-dark`. Use a diagram, not a text drawing in a code block, for anything with boxes and arrows.
 - Busy screens get small numbered markers that match a numbered list under the screenshot; the `update-docs` skill draws them.
 - `extra.css` frames every screenshot; phone shots take `{ width="320" }` and assistant panel crops `{ width="360" }`. No inline styles, and no raw HTML outside the home page.

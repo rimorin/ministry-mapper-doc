@@ -162,6 +162,17 @@
   color: var(--mm-strong);
 }
 
+.md-typeset .mm-intro {
+  display: block;
+  width: 18rem;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  margin-top: 2rem;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background-color: #fafafa;
+}
+
 .md-typeset .mm-home .md-button--primary {
   background-color: var(--mm-strong);
   border-color: var(--mm-strong);

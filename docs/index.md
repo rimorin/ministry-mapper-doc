@@ -13,6 +13,10 @@ Territory maps for door-to-door ministry, on any phone.
 
 [Get started](getting-started.md){ .md-button .md-button--primary } [User Guide](user-guide/index.md){ .md-button }
 
+<video class="mm-intro" controls playsinline preload="none" poster="assets/intro-poster.jpg" aria-label="A one-minute tour of Ministry Mapper">
+  <source src="assets/intro.mp4" type="video/mp4">
+</video>
+
 <div class="mm-paths" markdown>
 
 - [Work a map](user-guide/work-a-map.md) <span>Record each call from a share link or from My Maps.</span>
