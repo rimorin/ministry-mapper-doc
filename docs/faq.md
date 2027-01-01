@@ -14,15 +14,19 @@ Ministry Mapper is a web app that helps congregations manage door-to-door territ
 2. If you signed up with a password, verify your email address.
 3. Ask your congregation's administrator for a role.
 
+If an administrator invited you by email, skip these steps and tap **Sign in** in the email.
+
 **Alternative**: self-hosting (not recommended). See the [Self-hosting guide](self-hosting.md).
 
 ### How do I sign in?
 
-There are three ways:
+Pick any of these on the sign-in page:
 
-- **Email and password.** If your server has one-time codes turned on, a short code is then emailed to you. Enter it to finish signing in.
+- **Email me a code.** We email you a 6-digit code. It works for 10 minutes, and you need no password.
 - **Continue with Google.**
 - **Continue with Apple.** If you already have an account, choose **Share My Email** when Apple asks. If you hide your email, Apple sends a different address and a separate account is created.
+
+To use a password, tap **Use a password instead**. On ministry-mapper.com, a code is then emailed to you as a second step.
 
 Google and Apple sign-in work from an installed Home Screen app too.
 
@@ -67,7 +71,7 @@ Publisher accounts let a conductor give a map to a member's account instead of s
 
 ### What are People and member groups?
 
-Where publisher accounts are switched on, administrators get a **People** panel. It holds the member list, **Invite**, and **Groups**.
+Where publisher accounts are switched on, administrators get a **People** panel. It holds the member list and **Groups**. Elsewhere they get **Manage Members**, with the member list only.
 
 Groups are your own labels, such as field service groups, a language group or visitors. A person can be in more than one group. When you give someone a map, you can narrow the member list to one group. Deleting a group only removes the group; its members and their maps stay as they are.
 
@@ -160,7 +164,7 @@ These pages cover running your own server and working on the code:
 - [Backend setup](backend-setup.md) and [Frontend setup](frontend-setup.md): every setting, flag and build step.
 - [Architecture](architecture.md): how the parts fit together.
 
-Publisher accounts and the Mapper Assistant stay off on a self-hosted server until you switch on their flags. See [Feature flags](frontend-setup.md#feature-flags).
+Publisher accounts, email invitations and the Mapper Assistant stay off on a self-hosted server until you switch on their flags. See [Feature flags](frontend-setup.md#feature-flags).
 
 ## Report a bug or ask for a feature
 

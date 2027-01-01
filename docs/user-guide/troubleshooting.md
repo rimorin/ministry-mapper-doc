@@ -8,11 +8,13 @@ Check the email address. The password needs at least 6 characters, with a number
 
 ## I can't sign in
 
-Check the email address and password, or use **Forgot password?**. If you signed up with Google or Apple, use that button. "Too many attempts" means wait a while and try again.
+Check the email address, then tap **Email me a code**. It works without your password. If you signed up with Google or Apple, you can use that button. "Too many attempts" means wait 10 minutes and try again.
 
 ## No email or code arrived
 
-Check your spam folder, wait a few minutes, then ask for a new one. Codes expire after a few minutes.
+Check your spam folder and the email address you entered. No code is sent to an address that has no account.
+
+Then tap **Send a new code** and use the newest email. A code works for 10 minutes. If you were invited more than 14 days ago, ask your administrator to invite you again.
 
 ## "Your account isn't part of a congregation yet"
 

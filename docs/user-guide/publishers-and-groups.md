@@ -10,7 +10,7 @@ With publisher accounts, you give a map to a person instead of sending a loose l
 ![An administrator adds a publisher, a conductor gives them a map, the map appears in My Maps, and leaves when the link ends](../assets/diagrams/publisher-flow-light.svg#only-light)
 ![An administrator adds a publisher, a conductor gives them a map, the map appears in My Maps, and leaves when the link ends](../assets/diagrams/publisher-flow-dark.svg#only-dark)
 
-1. **An administrator adds the person.** In [People](people.md#add-a-member), they pick the **Publisher** access level and any groups. The person must have signed in to Ministry Mapper once.
+1. **An administrator adds the person.** In [People](people.md#add-a-member), they pick the **Publisher** access level and any groups. Someone without an account gets an invitation by email.
 2. **A conductor gives out the map.** They tap **Assign** and pick people under **Members**, as in [Assign a map](give-out-maps.md#assign-a-map). One link can go to several people. Administrators can give a **Personal** link the same way.
 3. **The publisher works it from My Maps.** The map appears there by itself, with a notification or an email if they turned those on. They see only their own maps, never the admin screens. See [My Maps](my-maps.md).
 4. **The map leaves My Maps** when the link ends or is deleted, or when a conductor takes the person off it with **Change members**.

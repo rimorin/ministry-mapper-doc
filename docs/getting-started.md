@@ -6,6 +6,10 @@ To use Ministry Mapper you need either a share link from your conductor or an ac
 
 Tap it. The map opens straight away, with no account and no sign-in. Then see [Work a map](user-guide/work-a-map.md).
 
+## You were invited by email
+
+Open the email and tap **Sign in**. Your account is ready, with no password to set. See [Sign in](user-guide/account.md#sign-in).
+
 ## Create an account
 
 1. Open [ministry-mapper.com](https://ministry-mapper.com) and tap **Sign up**.

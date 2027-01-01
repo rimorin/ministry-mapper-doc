@@ -17,13 +17,21 @@ Tap a person to change their **Access level** or **Groups**, or to **Remove from
 
 ## Add a member
 
-Tap **Add**. The person must have signed in to Ministry Mapper at least once.
+Tap **Add**. Someone without an account can be invited by email.
 
-![Add member](../assets/screenshots/invite_users.png)
+1. Under **Person**, type at least 3 letters of their name, or their full email.
+2. Pick them from the results. If a full email finds no one, enter **Their name** instead.
+3. Choose the **Access level**: **Publisher**, **Read Only**, **Conductor** or **Admin**.
+4. Optional: pick their **Groups**.
+5. Tap **Add**, or **Invite** for someone new. They get an email.
 
-1. Under **Person**, type at least 3 letters of their name, or their full email, and pick them.
-2. Choose the **Access level**: **Publisher**, **Read Only**, **Conductor** or **Admin**.
-3. Pick any **Groups**, then tap **Add**. They get an email.
+![Invite someone by email](../assets/screenshots/invite_users.png)
+
+## Send an invitation again
+
+An invited person taps **Sign in** in the email and [signs in](account.md#sign-in), with no password to set. Until then, the list shows **Not signed in yet** and the days left. After 14 days the invitation ends and they leave the list.
+
+To email them again, tap them in the list, then **Send invitation again**. Their 14 days start over.
 
 ## Groups
 

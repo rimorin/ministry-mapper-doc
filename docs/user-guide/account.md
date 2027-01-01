@@ -4,6 +4,8 @@ You need an account only to manage territories or to receive maps under **My Map
 
 ## Create an account
 
+Invited by email? Your account is ready, so go to [Sign in](#sign-in).
+
 ![Sign up page](../assets/screenshots/sign_up.png){ width="320" }
 
 1. Open [ministry-mapper.com](https://ministry-mapper.com) and tap **Sign up**.
@@ -19,11 +21,16 @@ You can also tap **Continue with Google**, or **Continue with Apple** where your
 
 ![Sign in page](../assets/screenshots/sign_in.png){ width="320" }
 
-Enter your email and password and tap **Sign in**, or use **Continue with Google** or **Continue with Apple**.
+1. Enter your **Email address**.
+2. Tap **Email me a code**.
+3. Open the email we send you. The code has 6 digits and works for 10 minutes.
+4. Type the code, or copy it and tap **Paste code**.
 
-Some servers ask for a one-time code after the password. You then see **Check your email**. Type the 4-digit code from the email. Tap **Send a new code** if it does not arrive or has expired.
+![Enter the 6-digit code](../assets/screenshots/otp_verification_page.png){ width="320" }
 
-![Enter the 4-digit code](../assets/screenshots/otp_verification_page.png){ width="320" }
+If you ask for another code, use the newest email. Never share a code with anyone.
+
+You can also tap **Continue with Google** or **Continue with Apple**. To use your password, tap **Use a password instead**. On ministry-mapper.com, we then email you a code as well.
 
 The buttons at the bottom of the page show **About** and **Updates** (release notes), and change the **Theme** and **Language**.
 
@@ -31,7 +38,12 @@ The buttons at the bottom of the page show **About** and **Updates** (release no
 
 ![Forgotten your password page](../assets/screenshots/forgot_password.png){ width="320" }
 
-Tap **Forgot password?** on the sign-in page, enter your email and tap **Continue**. Open the link in the email and set a new password. Check your spam folder if nothing arrives.
+You can sign in with a code instead. To set a new password:
+
+1. On the sign-in page, tap **Use a password instead**.
+2. Tap **Forgot password?**.
+3. Enter your email and tap **Continue**.
+4. Open the link in the email and set a new password.
 
 ## Waiting for access
 

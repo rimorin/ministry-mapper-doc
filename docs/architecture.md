@@ -65,9 +65,9 @@ PocketBase's own REST API at `/api/collections/{collection}/records`.
 
 | Service | Used by | Purpose |
 |---------|---------|---------|
-| **LaunchDarkly** | Both | Backend: one flag per cron job, `enable-report-ai-summary` and `enable-admin-assistant`. Front end: `enable-publisher-role`, `enable-admin-assistant` and a maintenance-mode flag |
+| **LaunchDarkly** | Both | Backend: one flag per cron job, `enable-report-ai-summary` and `enable-admin-assistant`. Front end: `enable-publisher-role`, `enable-member-invite`, `enable-admin-assistant` and a maintenance-mode flag |
 | **OpenAI** | Backend | The Mapper Assistant and an optional summary in the message digest. Needs `OPENAI_API_KEY` |
-| **MailerSend** | Backend | Digests, reports, role notices and link notices |
+| **MailerSend** | Backend | Digests, reports, invitations, role notices and link notices |
 | **SMTP** | Backend | PocketBase's own email: verification, password reset, OTP codes |
 | **Sentry** | Both | Errors. Projects `ministry-mapper-fe` and `ministry-mapper-be` |
 | **Umami** | Front end | Self-hosted, privacy-friendly analytics. Off unless `VITE_UMAMI_SRC_URL` and `VITE_UMAMI_WEBSITE_ID` are both set |
@@ -182,8 +182,8 @@ visitors, share-link visitors included, share one `anonymous` key.
 | Method | How it works |
 |--------|-------------|
 | Email and password | PocketBase password auth on the `users` collection |
-| Email OTP | A 4-digit code, valid for 180 seconds. Only when `PB_OTP_ENABLED` is `true` on first setup |
-| MFA | A second factor by email OTP, skipped for OAuth2 sign-in. Only when `PB_MFA_ENABLED` is `true` on first setup. No authenticator apps, no backup codes |
+| Email OTP | A 6-digit code, valid for 10 minutes, that signs in on its own. Used alone, it allows 5 tries per account every 10 minutes, from all addresses together. Only when `PB_OTP_ENABLED` is `true` on first setup |
+| MFA | The emailed code as a second step after a password. Only when `PB_MFA_ENABLED` is `true` on first setup. No authenticator apps, no backup codes |
 | Google OAuth2 | Full-page redirect to Google, back to `/auth/callback` |
 | Apple OAuth2 | Apple posts its reply to the backend's `/auth/apple/callback`, which redirects to `/auth/callback`. The button shows only when the backend offers Apple |
 | Share link | The link token travels in the `link-id` header. No account, unless the link is [kept to accounts](#publishers-and-my-maps) |
@@ -212,6 +212,9 @@ may update and add addresses.
 The front end shows the publisher role, the member picker, **My Maps** and the
 **People** screen only when the per-congregation `enable-publisher-role` flag is on.
 The backend does not check this flag.
+
+Inviting by email is shown only when the per-congregation `enable-member-invite`
+flag is on. The backend does not check that one either.
 
 ### How checks work
 
@@ -263,6 +266,7 @@ list reloads.
 | `/options/update` | Administrator | Create, update and delete household options |
 | `/messages/inbox` | Administrator | Maps with unread messages from publishers and conductors, newest first, each with its latest one |
 | `/user/search` | Administrator | Find accounts to add to the congregation, with emails masked |
+| `/user/invite` | Administrator | Add someone by email, creating the account if needed, or email an invitation again. At most 20 an hour per administrator |
 | `/report/generate` | Administrator | Build the report now and email it to the caller |
 
 **Quick link.** `/territory/link` skips finished maps (progress at or above the
@@ -311,8 +315,9 @@ Cron jobs run inside the backend. **All times are UTC.**
 | `processMessages` | `8,38 * * * *` | `enable-message-processing` | Emails administrators the unread messages from publishers and conductors not yet sent, then marks them `notified` |
 | `processNotes` | `28 * * * *` | `enable-note-processing` | Emails a digest of changed address notes |
 | `generateMonthlyReport` | `0 18 1 * *` | `enable-monthly-report` | Emails last month's Excel report to administrators |
-| `processUnprovisionedUsers` | `0 18 * * *` | `enable-unprovisioned-user-processing` | Warns, then disables, accounts with no role |
+| `processUnprovisionedUsers` | `0 18 * * *` | `enable-unprovisioned-user-processing` | Warns, then disables, accounts with no role. Deletes an account whose invitation ended |
 | `processInactiveUsers` | `30 18 * * *` | `enable-inactive-user-processing` | Warns, then disables, inactive accounts |
+| `expireInvites` | `45 18 * * *` | `enable-invite-expiry` | Removes roles given by invitation when nobody signed in within 14 days |
 | `processNewAddresses` | `0 19 * * *` | `enable-new-addresses-notification` | Emails the addresses added in the app in the last 24 hours |
 | `cleanUpAssistantQuestions` | `30 19 * * *` | `enable-assistant-cleanup` | Deletes assistant conversations older than 90 days |
 | `cleanUpAuditLog` | `45 19 * * *` | `enable-audit-cleanup` | Deletes `audit_log` rows older than a year |

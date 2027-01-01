@@ -216,6 +216,7 @@ A share link. The record id **is** the link token.
 | `user` | relation | Required, cascade delete |
 | `congregation` | relation | Required, cascade delete |
 | `role` | select | `administrator`, `conductor`, `read_only`, `publisher` |
+| `invited` | date | Set when the role came from an invitation. The role is removed after 14 days if the account is still not `verified` |
 
 - Removing someone's access means deleting their row.
 - `publisher` opens no congregation data. The account sees only links it was given.
@@ -257,7 +258,7 @@ server can read or set them.
 
 **Auth settings:**
 
-- Password sign-in with `email` as the identity.
+- Password sign-in with `email` as the identity. An emailed code signs in on its own, or follows a password when MFA is on.
 - OAuth2: Google and Apple, set up per environment. The provider's `name` maps to `name`. An OAuth2 email matches an existing account regardless of case.
 - Auth rule `disabled = false`. Disabling an account also refreshes its token key, which cancels existing sessions.
 - Sign-in lasts 30 days.
@@ -457,6 +458,7 @@ PocketBase runs migrations in filename order, and digits sort before letters, so
 | `1797000000_assistant_cards_size.go` | Raises the size limit of `assistant_questions.cards` to 2 MB, for file imports |
 | `1797100000_link_accounts_only.go` | Adds `assignments.accounts_only` |
 | `1797200000`, `1797200100` | Adds `audit_log`, and `changed_by_user`, `link` and `source` to `addresses_log` |
+| `1797300000_member_invites.go` | Adds `roles.invited`, sets 6-digit codes that last 10 minutes and sign in alone, and limits `/user/invite` |
 | `initial_admin_usr.go` | Creates the first superuser from `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD`, when both are set |
 | `initial_google_oauth.go` | Adds Google OAuth2 when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
 | `initial_origins.go` | Adds `origin` and `timezone` if missing |

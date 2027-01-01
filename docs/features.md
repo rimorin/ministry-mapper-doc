@@ -71,12 +71,13 @@ Ministry Mapper sends:
 
 - unread messages, new notes and publisher-added houses to administrators
 - a monthly report, and on-demand reports, to administrators
+- an invitation to people who have no account yet
 - a note to people when they are given a role, and when they are given a map if they turn that on
 - warnings before an unused account is turned off ([Inactive accounts](user-guide/account.md#inactive-accounts))
 
 ## Security and privacy
 
-- Sign in with email and password, Google or Apple. Servers can also require a one-time code by email.
+- Sign in with a code sent by email, a password, Google or Apple.
 - Each role sees only what it needs, and the server checks every request.
 - Share links end on time, and a conductor can stop one at once.
 - Notes are for the property only, never personal details.

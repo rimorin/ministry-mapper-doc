@@ -53,6 +53,7 @@ PB_SMTP_SENDER_ADDRESS=
 PB_SMTP_SENDER_NAME=Ministry Mapper
 PB_HIDE_CONTROLS=true
 PB_ENABLE_RATE_LIMITING=true
+PB_OTP_ENABLED=true
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
@@ -73,9 +74,10 @@ LAUNCHDARKLY_CONTEXT_KEY=production
 OPENAI_API_KEY=
 ```
 
-Three things catch people out:
+Four things catch people out:
 
 - **`.env.sample` sets `APP_ENV=development`.** Change it to `production`, or no one receives app email.
+- **Sign-in codes are off until you set `PB_OTP_ENABLED=true`.** The sign-in page offers a code first, so without it that button fails.
 - **First-start variables apply once.** After the database exists, change those settings in the dashboard instead.
 - **No admin email and password, no superuser.** Set `PB_ADMIN_EMAIL` and `PB_ADMIN_PASSWORD` before the first start, or create one later with `docker compose exec backend ./main superuser upsert <email> <password>`.
 

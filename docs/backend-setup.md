@@ -92,7 +92,7 @@ Nothing stops the server from starting with an empty `.env`, but several feature
 | `PB_SMTP_SENDER_ADDRESS`, `PB_SMTP_SENDER_NAME` | Sender of sign-in mail. | `support@ministry-mapper.com`, `MM Support` |
 | `PB_HIDE_CONTROLS` | Hides the dashboard's collection editing controls. | `false` |
 | `PB_ENABLE_RATE_LIMITING` | Turns on the rate-limit rules the migration writes (for example 3 sign-in attempts per 5 seconds). | `false` |
-| `PB_OTP_ENABLED`, `PB_MFA_ENABLED` | Email one-time codes and multi-factor sign-in on the `users` collection. Only the exact lowercase string `true` turns them on. | Off |
+| `PB_OTP_ENABLED`, `PB_MFA_ENABLED` | Email one-time codes, and a code as a second step after a password. Turn codes on: the sign-in page offers them first, and invited people need one unless they use Google or Apple. Only the exact lowercase string `true` turns them on. | Off |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Adds the Google provider. Both are needed. Not in `.env.sample`. | No Google provider |
 
 Where to change first-start settings later, in the dashboard at `/_/`:
@@ -118,7 +118,7 @@ The backend sends email two ways. Configuring one does not cover the other.
 | Path | Sends | Configure with |
 |---|---|---|
 | PocketBase SMTP | Verification, password reset, email change, one-time codes | `PB_SMTP_*` on first start, then **Settings → Mail settings** |
-| MailerSend | Message, note and new-address digests; monthly and on-demand reports; notices when a link is given to an account; account warnings | `MAILERSEND_API_KEY` and `MAILERSEND_FROM_EMAIL` |
+| MailerSend | Message, note and new-address digests; monthly and on-demand reports; invitations and role notices; notices when a link is given to an account; account warnings | `MAILERSEND_API_KEY` and `MAILERSEND_FROM_EMAIL` |
 
 `APP_ENV` and `EMAIL_ALLOWLIST` only filter MailerSend email. Sign-in mail always goes out.
 
@@ -154,7 +154,7 @@ The backend reads LaunchDarkly flags. Without `LAUNCHDARKLY_SDK_KEY` there is no
 - `enable-report-ai-summary` turns on the AI summary in the message digest. Off by default.
 - `enable-admin-assistant` turns on the admin assistant, per user and congregation. Off by default; `ASSISTANT_ENABLED=true` turns it on without LaunchDarkly.
 
-The frontend reads its own flags with the client-side ID (`maintenance-mode`, `enable-admin-assistant`, `enable-publisher-role`); see [Frontend Setup](frontend-setup.md).
+The frontend reads its own flags with the client-side ID (`maintenance-mode`, `enable-admin-assistant`, `enable-publisher-role`, `enable-member-invite`); see [Frontend Setup](frontend-setup.md).
 
 ## AI features
 
@@ -177,8 +177,9 @@ All times are UTC. Each job runs only while its flag is on.
 | `processMessages` | `enable-message-processing` | Every 30 minutes | Emails administrators a digest of unread messages |
 | `processNotes` | `enable-note-processing` | Hourly | Emails administrators a digest of changed address notes |
 | `generateMonthlyReport` | `enable-monthly-report` | 18:00 on the 1st | Emails the Excel report for the previous month to administrators |
-| `processUnprovisionedUsers` | `enable-unprovisioned-user-processing` | Daily 18:00 | Accounts with no role: warns on days 3 and 6, disables on day 7, deletes on day 37 |
+| `processUnprovisionedUsers` | `enable-unprovisioned-user-processing` | Daily 18:00 | Accounts with no role: warns on days 3 and 6, disables on day 7, deletes on day 37. Deletes an account whose invitation ended, without a warning |
 | `processInactiveUsers` | `enable-inactive-user-processing` | Daily 18:30 | Warns at 91 and 152 days without sign-in, disables at 183 days. Never deletes. |
+| `expireInvites` | `enable-invite-expiry` | Daily 18:45 | Ends invitations nobody accepted within 14 days |
 | `processNewAddresses` | `enable-new-addresses-notification` | Daily 19:00 | Emails a digest of addresses added in the app in the last 24 hours |
 | `cleanUpAssistantQuestions` | `enable-assistant-cleanup` | Daily 19:30 | Deletes assistant questions older than 90 days |
 | `cleanUpAuditLog` | `enable-audit-cleanup` | Daily 19:45 | Deletes audit log rows older than a year |
@@ -207,7 +208,7 @@ PocketBase provides the standard collection API (`/api/collections/...`) and rea
 | `/assignments/mine`, `/push/key`, `/push/subscribe`, `/push/unsubscribe` | Any signed-in account |
 | `/territory/link`, `/assistant/ask`, `/assistant/history`, `/assistant/feedback` | Staff (administrator, conductor or read_only) |
 | `/territory/reset`, `/territory/delete`, `/assignment/assignees` | Administrator or conductor |
-| `/map/add`, `/map/reset`, `/map/codes`, `/map/code/add`, `/map/code/delete`, `/map/code/rename`, `/map/codes/update`, `/map/floor/add`, `/map/floor/remove`, `/map/territory/update`, `/maps/sequence`, `/options/update`, `/user/search`, `/messages/inbox`, `/report/generate` | Administrator |
+| `/map/add`, `/map/reset`, `/map/codes`, `/map/code/add`, `/map/code/delete`, `/map/code/rename`, `/map/codes/update`, `/map/floor/add`, `/map/floor/remove`, `/map/territory/update`, `/maps/sequence`, `/options/update`, `/user/search`, `/user/invite`, `/messages/inbox`, `/report/generate` | Administrator |
 
 When a request carries a `link-id` header, the link decides access, even if the caller is also signed in. The backend repository's readme describes each route in more detail.
 

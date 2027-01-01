@@ -109,15 +109,16 @@ Vite reads these **at build time** and writes them into the JavaScript bundle. C
 
 ## Feature flags
 
-LaunchDarkly is optional. The app reads three flags:
+LaunchDarkly is optional. The app reads these flags:
 
 | Flag | Effect when on |
 |---|---|
 | `maintenance-mode` | Shows the maintenance screen (as does `VITE_MAINTENANCE_MODE=true`) |
 | `enable-publisher-role` | Turns on publisher accounts for a congregation: the Publisher role, giving maps to members, "My Maps" for staff, and the People panel with Groups |
+| `enable-member-invite` | Lets administrators of a congregation invite people by email |
 | `enable-admin-assistant` | Shows the Mapper Assistant for a congregation |
 
-Without LaunchDarkly every flag is off. On a self-hosted instance with no client ID, publisher accounts and the Mapper Assistant stay hidden. An account that already holds the Publisher role or a map keeps it when the flag is off.
+Without LaunchDarkly every flag is off. On a self-hosted instance with no client ID, publisher accounts, email invitations and the Mapper Assistant stay hidden. An account that already holds the Publisher role or a map keeps it when the flag is off.
 
 **First paint never waits on LaunchDarkly.** A loader paints at once. LaunchDarkly gets at most 1.5 seconds on a cold start, and later loads start from flags cached in `localStorage`. If it fails or has no client ID, the app runs with flags off.
 
